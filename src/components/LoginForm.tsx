@@ -180,10 +180,10 @@ export default function LoginForm() {
   return (
     <div className="w-full max-w-md space-y-5">
       <div className="liquid-glass-strong rounded-3xl p-8">
-        <div className="mb-6 flex items-center justify-between gap-3">
-          <PropiLogo tone="auto" size="md" />
-          <span className="text-[11px] font-medium text-[var(--ink-muted)] shrink-0">
-            Acceso CRM
+        <div className="mb-7 flex items-center justify-between gap-3">
+          <PropiLogo tone="auto" size="lg" />
+          <span className="text-[11px] font-medium uppercase tracking-wider text-[var(--ink-muted)] shrink-0">
+            CRM
           </span>
         </div>
 

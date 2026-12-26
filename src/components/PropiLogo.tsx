@@ -4,29 +4,41 @@ import { PropiAnimatedMark } from "./PropiAnimatedMark";
 
 interface PropiLogoProps {
   tone?: "auto" | "light" | "dark";
-  size?: "sm" | "md" | "lg";
+  size?: "xs" | "sm" | "md" | "lg" | "xl";
   withMark?: boolean;
   className?: string;
 }
 
 const SIZE_MAP = {
-  sm: {
+  xs: {
     mark: "h-6 w-6 rounded-md",
-    title: "text-sm leading-none",
-    sub: "text-[10px] leading-none mt-0.5",
+    title: "text-[13px] leading-none",
+    sub: "text-[9px] leading-none mt-0.5",
     gap: "gap-2",
   },
-  md: {
-    mark: "h-9 w-9 rounded-xl",
-    title: "text-xl leading-none",
-    sub: "text-[11px] leading-none mt-1",
+  sm: {
+    mark: "h-8 w-8 rounded-lg",
+    title: "text-base leading-none",
+    sub: "text-[10px] leading-none mt-0.5",
     gap: "gap-2.5",
   },
-  lg: {
-    mark: "h-11 w-11 rounded-xl",
-    title: "text-2xl leading-none",
-    sub: "text-xs leading-none mt-1",
+  md: {
+    mark: "h-10 w-10 rounded-xl",
+    title: "text-xl leading-none",
+    sub: "text-[11px] leading-none mt-1",
     gap: "gap-3",
+  },
+  lg: {
+    mark: "h-12 w-12 rounded-xl",
+    title: "text-2xl leading-none",
+    sub: "text-[11px] leading-none mt-1",
+    gap: "gap-3.5",
+  },
+  xl: {
+    mark: "h-14 w-14 rounded-2xl",
+    title: "text-3xl leading-none",
+    sub: "text-xs leading-none mt-1.5",
+    gap: "gap-4",
   },
 };
 
@@ -47,7 +59,7 @@ export default function PropiLogo({
 
   const subColor =
     tone === "light"
-      ? "text-white/75"
+      ? "text-white/80"
       : tone === "dark"
         ? "text-[#6b1f42]"
         : "text-[var(--ink-muted)]";
@@ -56,8 +68,10 @@ export default function PropiLogo({
     <span className={`inline-flex items-center ${s.gap} ${className}`}>
       {withMark && (
         <PropiAnimatedMark
-          className={`${s.mark} ${
-            tone === "light" ? "ring-1 ring-white/15" : ""
+          className={`${s.mark} shadow-sm ${
+            tone === "light"
+              ? "ring-1 ring-white/25"
+              : "ring-1 ring-black/10"
           }`}
         />
       )}

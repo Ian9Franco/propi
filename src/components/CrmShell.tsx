@@ -70,26 +70,36 @@ export default function CrmShell({
       {/* Floating Liquid Glass Navigation Bar */}
       <div className="sticky top-3 z-30 w-full px-3 sm:px-6 lg:px-8">
         <header className="max-w-7xl mx-auto liquid-glass-strong rounded-full px-3.5 sm:px-5 h-15 flex items-center justify-between gap-3">
-          {/* Brand */}
-          <Link
-            href="/propiedades"
-            className="flex items-center gap-2.5 min-w-0 group"
-          >
-            <div
-              className="brand-mark h-9 w-9 rounded-full flex items-center justify-center text-white shrink-0 shadow-xs transition-transform group-hover:scale-[1.04]"
-              style={{ backgroundColor: colorMarca }}
+          {/* Brand: Agency primary + Propi subtle secondary */}
+          <div className="flex items-center gap-3 min-w-0">
+            <Link
+              href="/propiedades"
+              className="flex items-center gap-2.5 min-w-0 group"
             >
-              <Building2 className="h-4 w-4" />
+              <div
+                className="brand-mark h-10 w-10 rounded-full flex items-center justify-center text-white shrink-0 shadow-sm ring-1 ring-black/5 transition-transform group-hover:scale-[1.04]"
+                style={{ backgroundColor: colorMarca }}
+              >
+                <Building2 className="h-[18px] w-[18px]" />
+              </div>
+              <div className="min-w-0 hidden sm:block">
+                <p className="text-[15px] font-semibold tracking-tight text-[var(--ink-primary)] truncate leading-tight">
+                  {session.inmobiliariaNombre}
+                </p>
+                <p className="text-[11px] text-[var(--ink-muted)] truncate leading-tight mt-0.5">
+                  {ciudad}
+                </p>
+              </div>
+            </Link>
+
+            <span
+              aria-hidden="true"
+              className="hidden xl:block h-6 w-px bg-[var(--glass-rim)] shrink-0"
+            />
+            <div className="hidden xl:flex items-center shrink-0 opacity-90 hover:opacity-100 transition-opacity">
+              <PropiLogo tone="auto" size="xs" />
             </div>
-            <div className="min-w-0 hidden sm:block">
-              <p className="text-sm font-semibold tracking-tight text-[var(--ink-primary)] truncate">
-                {session.inmobiliariaNombre}
-              </p>
-              <p className="text-[11px] text-[var(--ink-muted)] truncate">
-                {ciudad}
-              </p>
-            </div>
-          </Link>
+          </div>
 
           {/* Center pill tabs (desktop) */}
           <nav className="hidden md:flex items-center gap-1 rounded-full bg-black/[0.04] dark:bg-white/[0.05] p-1">

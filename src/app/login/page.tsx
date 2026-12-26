@@ -37,7 +37,7 @@ export default async function LoginPage() {
         />
 
         <div className="flex items-center relative">
-          <PropiLogo tone="light" size="lg" />
+          <PropiLogo tone="light" size="xl" />
         </div>
 
         <div className="max-w-md space-y-6 relative">
