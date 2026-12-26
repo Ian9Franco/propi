@@ -16,6 +16,7 @@ import {
   TIPO_INMUEBLE_LABELS,
 } from "@/lib/format";
 import PublicInquiryForm from "@/components/PublicInquiryForm";
+import ThemeToggle from "@/components/ThemeToggle";
 
 interface Params {
   params: Promise<{ slug: string }>;
@@ -32,72 +33,68 @@ export default async function SitioPublicoPage({ params }: Params) {
   const propiedades = await fuente.listarPublicadas(inmobiliaria);
 
   return (
-    <div className="min-h-screen bg-[#f6f7f5]">
-      <header className="bg-white border-b border-slate-200">
-        <div className="max-w-6xl mx-auto px-5 py-4 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
+    <div className="min-h-screen">
+      <div className="sticky top-3 z-20 px-4 sm:px-6">
+        <header className="max-w-6xl mx-auto liquid-glass-strong rounded-full px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3 min-w-0">
             <div
-              className="h-10 w-10 rounded-xl flex items-center justify-center text-white"
+              className="brand-mark h-9 w-9 rounded-full flex items-center justify-center text-white shadow-xs shrink-0"
               style={{ backgroundColor: inmobiliaria.colorMarca }}
             >
-              <Building2 className="h-5 w-5" />
+              <Building2 className="h-4 w-4" />
             </div>
-            <div>
-              <h1 className="text-base font-semibold text-slate-900">
+            <div className="min-w-0">
+              <h1 className="text-sm sm:text-base font-semibold text-[var(--ink-primary)] truncate">
                 {inmobiliaria.nombre}
               </h1>
-              <p className="text-xs text-slate-500">
+              <p className="text-[11px] text-[var(--ink-muted)] truncate">
                 {inmobiliaria.direccion ?? inmobiliaria.ciudad} ·{" "}
                 {inmobiliaria.telefono}
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
+            <ThemeToggle compact />
             <a
               href={buildWhatsAppUrl(
                 inmobiliaria.whatsapp,
-                `Hola ${inmobiliaria.nombre}, vi su catálogo web y quería hacer una consulta.`
+                `Hola ${inmobiliaria.nombre}, vi sus propiedades en la web y quería hacer una consulta.`
               )}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-medium text-white hover:bg-emerald-700"
+              className="btn-pa-primary inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold"
             >
               <MessageCircle className="h-4 w-4" />
-              WhatsApp
+              <span className="hidden sm:inline">WhatsApp</span>
             </a>
             <Link
               href="/login"
-              className="rounded-xl border border-slate-200 px-3 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50"
+              className="liquid-glass rounded-full px-3.5 py-2 text-xs font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] transition-colors"
             >
-              Acceso CRM
+              Ingresar
             </Link>
           </div>
-        </div>
-      </header>
+        </header>
+      </div>
 
       <main className="max-w-6xl mx-auto px-5 py-10 space-y-10">
         <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
           <div>
-            <p className="text-xs font-medium uppercase tracking-wider text-slate-500">
-              Catálogo público ({propiedades.length} publicadas)
+            <p className="text-xs font-medium text-[var(--ink-muted)]">
+              {propiedades.length}{" "}
+              {propiedades.length === 1
+                ? "propiedad disponible"
+                : "propiedades disponibles"}
             </p>
-            <h2 className="text-3xl font-semibold tracking-tight text-slate-900 mt-1">
+            <h2 className="text-3xl font-semibold tracking-tight text-[var(--ink-primary)] mt-1">
               Propiedades en {inmobiliaria.ciudad}
             </h2>
           </div>
-          <a
-            href={`/api/public/${inmobiliaria.slug}/propiedades`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-xs font-mono text-slate-500 hover:text-slate-800 underline"
-          >
-            JSON API: /api/public/{inmobiliaria.slug}/propiedades
-          </a>
         </div>
 
         {propiedades.length === 0 ? (
-          <div className="rounded-2xl border border-slate-200 bg-white p-12 text-center text-sm text-slate-500">
+          <div className="liquid-glass rounded-3xl p-12 text-center text-sm text-[var(--ink-secondary)]">
             No hay propiedades publicadas en este momento.
           </div>
         ) : (
@@ -108,9 +105,10 @@ export default async function SitioPublicoPage({ params }: Params) {
               return (
                 <article
                   key={p.id}
-                  className="rounded-2xl border border-slate-200 bg-white overflow-hidden flex flex-col shadow-xs"
+                  id={`prop-${p.id}`}
+                  className="scroll-mt-24 liquid-glass-card rounded-3xl overflow-hidden flex flex-col"
                 >
-                  <div className="relative h-52 bg-slate-100">
+                  <div className="relative aspect-[4/3] bg-black/[0.06]">
                     {portada ? (
                       <img
                         src={portada}
@@ -118,57 +116,59 @@ export default async function SitioPublicoPage({ params }: Params) {
                         className="h-full w-full object-cover"
                       />
                     ) : (
-                      <div className="h-full w-full flex items-center justify-center text-slate-400">
+                      <div className="h-full w-full flex items-center justify-center text-[var(--ink-muted)]">
                         <Building2 className="h-8 w-8" />
                       </div>
                     )}
-                    <span className="absolute top-3 left-3 rounded-full bg-slate-900/85 px-2.5 py-1 text-[11px] font-medium text-white">
+                    <span className="absolute top-3 left-3 rounded-full bg-black/55 backdrop-blur-md border border-white/20 px-3 py-1 text-[11px] font-medium text-white">
                       {OPERACION_LABELS[p.operacion]}
                     </span>
                   </div>
 
                   <div className="p-5 flex-1 flex flex-col gap-3">
                     <div>
-                      <p className="text-[11px] font-medium text-slate-500">
-                        {p.codigo} · {TIPO_INMUEBLE_LABELS[p.tipo]}
+                      <p className="text-[11px] font-medium text-[var(--ink-muted)]">
+                        {TIPO_INMUEBLE_LABELS[p.tipo]} · {p.codigo}
                       </p>
-                      <p className="text-xl font-semibold text-slate-900 tabular-nums mt-0.5">
+                      <p className="text-xl font-semibold text-[var(--ink-primary)] tabular-nums mt-0.5">
                         {formatPrecio(p.precio, p.moneda)}
                       </p>
-                      <h3 className="text-sm font-medium text-slate-800 mt-1 line-clamp-2">
+                      <h3 className="text-sm font-medium text-[var(--ink-primary)] mt-1 line-clamp-2">
                         {p.titulo}
                       </h3>
                     </div>
 
-                    <div className="flex items-center gap-1.5 text-xs text-slate-500">
-                      <MapPin className="h-3.5 w-3.5 shrink-0" />
+                    <div className="flex items-center gap-1.5 text-xs text-[var(--ink-secondary)]">
+                      <MapPin className="h-3.5 w-3.5 shrink-0 text-[var(--ink-muted)]" />
                       <span className="truncate">
-                        {p.ubicacion}, {p.barrio}
+                        {p.barrio} · {p.ubicacion}
                       </span>
                     </div>
 
-                    <div className="flex items-center gap-4 text-xs text-slate-600 pt-2 border-t border-slate-100">
+                    <div className="flex items-center gap-4 text-xs text-[var(--ink-secondary)] pt-2 border-t border-stone-200/60">
                       {p.ambientes > 0 && (
                         <span className="inline-flex items-center gap-1">
-                          <BedDouble className="h-3.5 w-3.5 text-slate-400" />
+                          <BedDouble className="h-3.5 w-3.5 text-[var(--ink-muted)]" />
                           {p.ambientes} amb
                         </span>
                       )}
-                      <span className="inline-flex items-center gap-1">
-                        <Maximize2 className="h-3.5 w-3.5 text-slate-400" />
-                        {p.superficieTotalM2} m²
-                      </span>
+                      {p.superficieTotalM2 > 0 && (
+                        <span className="inline-flex items-center gap-1">
+                          <Maximize2 className="h-3.5 w-3.5 text-[var(--ink-muted)]" />
+                          {p.superficieTotalM2} m²
+                        </span>
+                      )}
                     </div>
 
                     <div className="mt-auto pt-2">
                       <a
                         href={buildWhatsAppUrl(
                           inmobiliaria.whatsapp,
-                          `Hola ${inmobiliaria.nombre}, me interesa la propiedad ${p.codigo}: "${p.titulo}" (${formatPrecio(p.precio, p.moneda)}).`
+                          `Hola ${inmobiliaria.nombre}, me interesa la propiedad "${p.titulo}" (${formatPrecio(p.precio, p.moneda)}).`
                         )}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-700 hover:bg-emerald-100 transition-colors"
+                        className="btn-pa-sage w-full inline-flex items-center justify-center gap-1.5 rounded-full px-4 py-2.5 text-xs font-semibold"
                       >
                         <MessageCircle className="h-3.5 w-3.5" />
                         Consultar por WhatsApp
@@ -190,6 +190,18 @@ export default async function SitioPublicoPage({ params }: Params) {
             titulo: p.titulo,
           }))}
         />
+
+        <footer className="pt-6 border-t border-[var(--glass-rim)] flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-[var(--ink-muted)]">
+          <span>
+            <strong className="text-[var(--ink-secondary)]">Propi</strong> by
+            Palo Alto
+          </span>
+          <span>
+            Familia{" "}
+            <strong className="text-[var(--ink-secondary)]">Companion</strong>{" "}
+            by Ian
+          </span>
+        </footer>
       </main>
     </div>
   );

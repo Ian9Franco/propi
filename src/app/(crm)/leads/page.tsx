@@ -1,29 +1,31 @@
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
-import { listLeads, listPropiedades } from "@/lib/db";
+import { getInmobiliariaById, listLeads, listPropiedades } from "@/lib/db";
 import LeadsClient from "@/components/LeadsClient";
 
-export default async function LeadsPage() {
+interface PageProps {
+  searchParams: Promise<{ propiedad?: string }>;
+}
+
+export default async function LeadsPage({ searchParams }: PageProps) {
   const session = await getSession();
   if (!session) redirect("/login");
 
-  const [leads, propiedades] = await Promise.all([
-    listLeads(session.inmobiliariaId),
-    listPropiedades(session.inmobiliariaId),
-  ]);
+  const [{ propiedad: initialPropiedadFilter }, leads, propiedades, inmobiliaria] =
+    await Promise.all([
+      searchParams,
+      listLeads(session.inmobiliariaId),
+      listPropiedades(session.inmobiliariaId),
+      getInmobiliariaById(session.inmobiliariaId),
+    ]);
 
   return (
     <LeadsClient
       initialLeads={leads}
-      propiedades={propiedades.map((p) => ({
-        id: p.id,
-        codigo: p.codigo,
-        titulo: p.titulo,
-        operacion: p.operacion,
-        precio: p.precio,
-        moneda: p.moneda,
-      }))}
-      inmobiliariaNombre={session.inmobiliariaNombre}
+      propiedades={propiedades}
+      inmobiliariaNombre={inmobiliaria?.nombre ?? session.inmobiliariaNombre}
+      inmobiliariaSlug={inmobiliaria?.slug ?? session.inmobiliariaSlug}
+      initialPropiedadFilter={initialPropiedadFilter ?? ""}
     />
   );
 }

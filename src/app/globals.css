@@ -1,19 +1,377 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-sans: var(--font-ui), "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-display-custom), "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
 }
 
+/* ==========================================================================
+   PALO ALTO OFFICIAL PALETTE (from Companion / Palo Alto flavor) + LIQUID GLASS
+   Bordó ciruela #4A1426 · Vino violáceo #6B1F42 · Oliva #A09C3E
+   Crema #EFE8D2 / #F6F1E2 · Rosa empolvado #D9A7A8
+   ========================================================================== */
 :root {
   color-scheme: light;
+
+  --bg-canvas: #f6f1e2;
+  --bg-subtle: #efe8d2;
+
+  /* Ambient orbs behind liquid glass — Palo Alto official hues */
+  --orb-1: rgba(107, 31, 66, 0.14);    /* Vino violáceo #6B1F42 */
+  --orb-2: rgba(217, 167, 168, 0.28);  /* Rosa empolvado #D9A7A8 */
+  --orb-3: rgba(160, 156, 62, 0.15);   /* Oliva #A09C3E */
+
+  /* Liquid Glass surfaces (warm cream glass) */
+  --glass-bg: rgba(251, 248, 240, 0.68);
+  --glass-bg-hover: rgba(251, 248, 240, 0.84);
+  --glass-bg-strong: rgba(251, 248, 240, 0.86);
+  --glass-border: rgba(255, 255, 255, 0.78);
+  --glass-rim: rgba(74, 20, 38, 0.10);
+  --glass-specular: rgba(255, 255, 255, 0.92);
+  --glass-shadow: 0 10px 32px -12px rgba(74, 20, 38, 0.12), 0 2px 8px -2px rgba(74, 20, 38, 0.06);
+  --glass-shadow-hover: 0 20px 44px -16px rgba(74, 20, 38, 0.18), 0 4px 12px -2px rgba(74, 20, 38, 0.08);
+
+  /* Typography — Palo Alto ink */
+  --ink-primary: #2a0b15;
+  --ink-secondary: #6b1f42;
+  --ink-muted: #75545e;
+
+  /* Palo Alto Accents */
+  --pa-accent: #4a1426;                /* Bordó ciruela */
+  --pa-accent-hover: #6b1f42;          /* Vino violáceo */
+  --pa-accent-soft: rgba(74, 20, 38, 0.10);
+  --pa-accent-border: rgba(74, 20, 38, 0.24);
+  --pa-accent-ink: #efe8d2;            /* Crema sobre bordó */
+
+  --pa-sage: #7a7728;                  /* Oliva accesible sobre crema */
+  --pa-olive: #a09c3e;                 /* Oliva oficial */
+  --pa-rose: #d9a7a8;                  /* Rosa empolvado oficial */
+  --pa-sage-soft: rgba(160, 156, 62, 0.16);
+  --pa-sage-border: rgba(160, 156, 62, 0.36);
+
+  --pa-input-bg: rgba(251, 248, 240, 0.75);
+  --pa-chat-bg: rgba(239, 232, 210, 0.62);
 }
 
+/* ==========================================================================
+   MONOCHROMATIC NIGHT MODE + SMOKED LIQUID GLASS
+   (Strict monochrome UI; property photos remain full color)
+   ========================================================================== */
+html.night-mono {
+  color-scheme: dark;
+
+  --bg-canvas: #070707;
+  --bg-subtle: #111111;
+
+  /* Silver-smoke ambient orbs */
+  --orb-1: rgba(255, 255, 255, 0.09);
+  --orb-2: rgba(180, 180, 180, 0.06);
+  --orb-3: rgba(120, 120, 120, 0.05);
+
+  /* Smoked Liquid Glass */
+  --glass-bg: rgba(22, 22, 22, 0.60);
+  --glass-bg-hover: rgba(32, 32, 32, 0.74);
+  --glass-bg-strong: rgba(16, 16, 16, 0.82);
+  --glass-border: rgba(255, 255, 255, 0.16);
+  --glass-rim: rgba(255, 255, 255, 0.09);
+  --glass-specular: rgba(255, 255, 255, 0.22);
+  --glass-shadow: 0 16px 40px -14px rgba(0, 0, 0, 0.72), 0 2px 10px -2px rgba(0, 0, 0, 0.5);
+  --glass-shadow-hover: 0 24px 52px -16px rgba(0, 0, 0, 0.85), 0 4px 14px -2px rgba(0, 0, 0, 0.6);
+
+  /* Monochrome Ink */
+  --ink-primary: #f5f5f5;
+  --ink-secondary: #a8a8a8;
+  --ink-muted: #787878;
+
+  /* Monochrome Accents */
+  --pa-accent: #f5f5f5;
+  --pa-accent-hover: #ffffff;
+  --pa-accent-soft: rgba(255, 255, 255, 0.11);
+  --pa-accent-border: rgba(255, 255, 255, 0.24);
+  --pa-accent-ink: #080808;
+
+  --pa-sage: #e5e5e5;
+  --pa-olive: #d4d4d4;
+  --pa-rose: #a3a3a3;
+  --pa-sage-soft: rgba(255, 255, 255, 0.10);
+  --pa-sage-border: rgba(255, 255, 255, 0.22);
+
+  --pa-input-bg: rgba(255, 255, 255, 0.06);
+  --pa-chat-bg: rgba(14, 14, 14, 0.68);
+}
+
+/* ==========================================================================
+   BASE CANVAS & AMBIENT BACKDROP
+   ========================================================================== */
 body {
-  background-color: #f6f7f5;
-  color: #0f172a;
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  transition: background-color 0.35s ease, color 0.35s ease;
+  background-image:
+    radial-gradient(48rem 48rem at 8% -6%, var(--orb-1), transparent 62%),
+    radial-gradient(42rem 42rem at 92% 4%, var(--orb-2), transparent 60%),
+    radial-gradient(38rem 38rem at 52% 96%, var(--orb-3), transparent 64%);
+  background-attachment: fixed;
+}
+
+h1,
+h2,
+.font-display {
+  font-family: var(--font-display);
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* ==========================================================================
+   LIQUID GLASS PRIMITIVES
+   ========================================================================== */
+.liquid-glass {
+  background: var(--glass-bg);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    inset 0 1px 0 0 var(--glass-specular),
+    0 0 0 1px var(--glass-rim),
+    var(--glass-shadow);
+  transition: background-color 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+}
+
+.liquid-glass-strong {
+  background: var(--glass-bg-strong);
+  backdrop-filter: blur(28px) saturate(190%);
+  -webkit-backdrop-filter: blur(28px) saturate(190%);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    inset 0 1px 0 0 var(--glass-specular),
+    0 0 0 1px var(--glass-rim),
+    var(--glass-shadow);
+}
+
+.liquid-glass-card {
+  background: var(--glass-bg);
+  backdrop-filter: blur(20px) saturate(175%);
+  -webkit-backdrop-filter: blur(20px) saturate(175%);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    inset 0 1px 0 0 var(--glass-specular),
+    0 0 0 1px var(--glass-rim),
+    var(--glass-shadow);
+  transition: background-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+}
+
+.liquid-glass-card:hover {
+  background: var(--glass-bg-hover);
+  box-shadow:
+    inset 0 1px 0 0 var(--glass-specular),
+    0 0 0 1px var(--glass-rim),
+    var(--glass-shadow-hover);
+}
+
+.liquid-input {
+  background: var(--pa-input-bg);
+  backdrop-filter: blur(14px) saturate(150%);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  border: 1px solid var(--glass-rim);
+  color: var(--ink-primary);
+  box-shadow: inset 0 1px 0 0 var(--glass-specular);
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.liquid-input::placeholder {
+  color: var(--ink-muted);
+}
+
+.liquid-input:focus {
+  outline: none;
+  border-color: var(--pa-accent);
+  background: var(--glass-bg-strong);
+}
+
+/* Palo Alto primary & olive secondary buttons */
+.btn-pa-primary {
+  background-color: var(--pa-accent);
+  color: var(--pa-accent-ink);
+  box-shadow:
+    inset 0 1px 0 0 rgba(239, 232, 210, 0.22),
+    0 8px 20px -8px rgba(74, 20, 38, 0.45);
+  transition: background-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+}
+
+.btn-pa-primary:hover {
+  background-color: var(--pa-accent-hover);
+}
+
+html.night-mono .btn-pa-primary {
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.5),
+    0 8px 22px -8px rgba(255, 255, 255, 0.28);
+}
+
+.btn-pa-sage {
+  background-color: var(--pa-sage-soft);
+  color: var(--ink-primary);
+  border: 1px solid var(--pa-sage-border);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition: all 0.2s ease;
+}
+
+.btn-pa-sage:hover {
+  background-color: var(--pa-accent);
+  color: var(--pa-accent-ink);
+  border-color: var(--pa-accent);
+}
+
+/* ==========================================================================
+   STRICT MONOCHROME UI IN NIGHT MODE
+   Note: Property photos (<img>) intentionally stay full color.
+   ========================================================================== */
+html.night-mono .mono-badge,
+html.night-mono .brand-mark {
+  filter: grayscale(100%);
+}
+
+html.night-mono .pa-login-panel {
+  background-color: #0b0b0b;
+}
+
+html.night-mono .text-stone-900,
+html.night-mono .text-slate-900 {
+  color: #f5f5f5;
+}
+
+html.night-mono .text-stone-800,
+html.night-mono .text-slate-800 {
+  color: #e5e5e5;
+}
+
+html.night-mono .text-stone-700,
+html.night-mono .text-slate-700 {
+  color: #d4d4d4;
+}
+
+html.night-mono .text-stone-600,
+html.night-mono .text-slate-600 {
+  color: #a3a3a3;
+}
+
+html.night-mono .text-stone-500,
+html.night-mono .text-slate-500 {
+  color: #8a8a8a;
+}
+
+html.night-mono .text-stone-400,
+html.night-mono .text-slate-400 {
+  color: #737373;
+}
+
+html.night-mono .bg-white,
+html.night-mono .bg-white\/80,
+html.night-mono .bg-\[\#faf8f5\],
+html.night-mono .bg-\[\#f7f4ef\],
+html.night-mono .bg-\[\#f6f7f5\] {
+  background-color: rgba(20, 20, 20, 0.72);
+}
+
+html.night-mono .bg-stone-100,
+html.night-mono .bg-stone-100\/90,
+html.night-mono .bg-stone-50,
+html.night-mono .bg-stone-50\/70,
+html.night-mono .bg-stone-50\/80,
+html.night-mono .bg-slate-50,
+html.night-mono .bg-slate-100 {
+  background-color: rgba(255, 255, 255, 0.06);
+}
+
+html.night-mono .border-stone-200,
+html.night-mono .border-stone-200\/80,
+html.night-mono .border-stone-200\/70,
+html.night-mono .border-stone-200\/60,
+html.night-mono .border-stone-100,
+html.night-mono .border-slate-200 {
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+html.night-mono .divide-stone-100 > :not(:last-child),
+html.night-mono .divide-stone-100\/80 > :not(:last-child) {
+  border-color: rgba(255, 255, 255, 0.09);
+}
+
+/* Monochrome remap for semantic color badges & buttons in night-mono */
+html.night-mono .bg-emerald-600,
+html.night-mono .bg-emerald-700,
+html.night-mono .bg-stone-900 {
+  background-color: #f5f5f5;
+  color: #080808;
+}
+
+html.night-mono .hover\:bg-emerald-700:hover,
+html.night-mono .hover\:bg-stone-800:hover {
+  background-color: #ffffff;
+  color: #080808;
+}
+
+html.night-mono .bg-emerald-50,
+html.night-mono .bg-emerald-50\/50,
+html.night-mono .bg-emerald-50\/30,
+html.night-mono .bg-emerald-100,
+html.night-mono .bg-rose-50,
+html.night-mono .bg-amber-50,
+html.night-mono .bg-sky-50,
+html.night-mono .bg-violet-50 {
+  background-color: rgba(255, 255, 255, 0.09);
+}
+
+html.night-mono .border-emerald-200,
+html.night-mono .border-emerald-200\/80,
+html.night-mono .border-emerald-200\/70,
+html.night-mono .border-emerald-300,
+html.night-mono .border-emerald-500,
+html.night-mono .border-emerald-600,
+html.night-mono .border-rose-200,
+html.night-mono .border-rose-200\/80,
+html.night-mono .border-amber-200,
+html.night-mono .border-amber-200\/80,
+html.night-mono .border-amber-200\/70,
+html.night-mono .border-sky-200,
+html.night-mono .border-sky-200\/80,
+html.night-mono .border-violet-200,
+html.night-mono .border-violet-200\/80 {
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+html.night-mono .text-emerald-700,
+html.night-mono .text-emerald-800,
+html.night-mono .text-emerald-900,
+html.night-mono .text-emerald-600,
+html.night-mono .text-rose-700,
+html.night-mono .text-rose-600,
+html.night-mono .text-amber-800,
+html.night-mono .text-sky-800,
+html.night-mono .text-sky-700,
+html.night-mono .text-violet-800 {
+  color: #e5e5e5;
+}
+
+html.night-mono .bg-rose-500,
+html.night-mono .bg-rose-400 {
+  background-color: #f5f5f5;
+  color: #080808;
+}
+
+html.night-mono select option {
+  background-color: #141414;
+  color: #f5f5f5;
 }

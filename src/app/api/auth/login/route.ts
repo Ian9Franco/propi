@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import {
   createSessionToken,
+  createTwoFactorChallengeToken,
   setSessionCookie,
   verifyPassword,
 } from "@/lib/auth";
@@ -34,6 +35,19 @@ export async function POST(req: Request) {
       );
     }
 
+    // Segundo factor (2FA / TOTP) si está habilitado en el usuario
+    if (user.mfaHabilitado && user.mfaSecret) {
+      const challengeToken = createTwoFactorChallengeToken(
+        user.id,
+        inmobiliaria.id
+      );
+      return NextResponse.json({
+        requires2fa: true,
+        challengeToken,
+        email: user.email,
+      });
+    }
+
     const token = createSessionToken({
       userId: user.id,
       inmobiliariaId: inmobiliaria.id,
@@ -47,6 +61,7 @@ export async function POST(req: Request) {
     await setSessionCookie(token);
 
     return NextResponse.json({
+      requires2fa: false,
       user: {
         id: user.id,
         nombre: user.nombre,

@@ -1,17 +1,36 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Bricolage_Grotesque, DM_Sans } from "next/font/google";
 import "./globals.css";
 
-const inter = Inter({
+const bricolage = Bricolage_Grotesque({
   subsets: ["latin"],
-  variable: "--font-inter",
+  weight: ["600", "700"],
+  variable: "--font-display-custom",
+});
+
+const dmSans = DM_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-ui",
 });
 
 export const metadata: Metadata = {
-  title: "Propi CRM — Gestión Inmobiliaria Multi-Tenant",
+  title: "Propi — by Palo Alto",
   description:
-    "Plataforma CRM multi-tenant para inmobiliarias de Argentina. Propiedades, leads, seguimiento por WhatsApp y catálogo público desacoplado.",
+    "Propi, by Palo Alto. Mostrá tus propiedades, compartí fichas por WhatsApp y respondé consultas desde un solo lugar. Parte de la familia Companion.",
 };
+
+const THEME_INIT_SCRIPT = `
+(function() {
+  try {
+    var mode = localStorage.getItem('propi-theme-mode') || 'auto';
+    var hour = new Date().getHours();
+    var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    var isNight = mode === 'night' || (mode === 'auto' && (hour >= 19 || hour < 7 || prefersDark));
+    if (isNight) document.documentElement.classList.add('night-mono');
+  } catch (e) {}
+})();
+`;
 
 export default function RootLayout({
   children,
@@ -19,7 +38,14 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="es-AR" className={inter.variable}>
+    <html
+      lang="es-AR"
+      className={`${dmSans.variable} ${bricolage.variable}`}
+      suppressHydrationWarning
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body className="font-sans antialiased min-h-screen">{children}</body>
     </html>
   );

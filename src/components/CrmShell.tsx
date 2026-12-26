@@ -2,45 +2,49 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Building2,
+  ChevronDown,
   ExternalLink,
   Home,
-  LayoutDashboard,
   LogOut,
-  Menu,
-  MessageSquare,
+  MessageCircle,
   Plug,
-  X,
+  Plus,
 } from "lucide-react";
 import type { SessionPayload } from "@/lib/types";
+import ThemeToggle from "./ThemeToggle";
 
 interface Props {
   session: SessionPayload;
   colorMarca: string;
   ciudad: string;
-  dbMode: "postgres" | "local-json";
+  consultasSinResponder: number;
   children: React.ReactNode;
 }
-
-const NAV_ITEMS = [
-  { href: "/dashboard", label: "Resumen", icon: LayoutDashboard },
-  { href: "/propiedades", label: "Propiedades", icon: Home },
-  { href: "/leads", label: "Leads", icon: MessageSquare },
-  { href: "/integraciones", label: "Integraciones", icon: Plug },
-];
 
 export default function CrmShell({
   session,
   colorMarca,
   ciudad,
-  dbMode,
+  consultasSinResponder,
   children,
 }: Props) {
   const pathname = usePathname();
   const router = useRouter();
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    function handleOutside(e: MouseEvent) {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setMenuOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleOutside);
+    return () => document.removeEventListener("mousedown", handleOutside);
+  }, []);
 
   async function handleLogout() {
     await fetch("/api/auth/logout", { method: "POST" });
@@ -48,128 +52,237 @@ export default function CrmShell({
     router.refresh();
   }
 
-  const sidebarContent = (
-    <div className="flex h-full flex-col bg-slate-900 text-slate-100">
-      <div className="flex items-center justify-between px-5 py-5 border-b border-slate-800">
-        <Link href="/dashboard" className="flex items-center gap-2.5 min-w-0">
-          <div
-            className="h-9 w-9 rounded-xl flex items-center justify-center text-white shrink-0"
-            style={{ backgroundColor: colorMarca }}
-          >
-            <Building2 className="h-5 w-5" />
-          </div>
-          <div className="min-w-0">
-            <p className="text-sm font-semibold truncate">
-              {session.inmobiliariaNombre}
-            </p>
-            <p className="text-[11px] text-slate-400 truncate">
-              {ciudad} · Propi CRM
-            </p>
-          </div>
-        </Link>
-        <button
-          type="button"
-          className="lg:hidden p-1 text-slate-400 hover:text-white"
-          onClick={() => setMobileOpen(false)}
-          aria-label="Cerrar menú"
-        >
-          <X className="h-5 w-5" />
-        </button>
-      </div>
+  const initials = session.nombre
+    .split(" ")
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase() ?? "")
+    .join("");
 
-      <nav className="flex-1 px-3 py-4 space-y-1">
-        {NAV_ITEMS.map((item) => {
-          const Icon = item.icon;
-          const active =
-            pathname === item.href || pathname.startsWith(`${item.href}/`);
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              onClick={() => setMobileOpen(false)}
-              className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
-                active
-                  ? "bg-white/10 text-white"
-                  : "text-slate-300 hover:bg-white/5 hover:text-white"
-              }`}
-            >
-              <Icon className="h-4 w-4 shrink-0" />
-              {item.label}
-            </Link>
-          );
-        })}
-
-        <div className="pt-4 mt-4 border-t border-slate-800">
-          <Link
-            href={`/sitio/${session.inmobiliariaSlug}`}
-            target="_blank"
-            className="flex items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-sm text-emerald-300 hover:bg-emerald-500/10 transition-colors"
-          >
-            <span>Ver catálogo público</span>
-            <ExternalLink className="h-4 w-4 shrink-0" />
-          </Link>
-        </div>
-      </nav>
-
-      <div className="px-4 py-4 border-t border-slate-800 space-y-3">
-        <div className="rounded-xl bg-slate-800/70 px-3 py-2.5 text-xs">
-          <p className="font-medium text-white truncate">{session.nombre}</p>
-          <p className="text-slate-400 truncate">
-            {session.rol === "admin" ? "Administrador" : "Agente"} ·{" "}
-            {session.email}
-          </p>
-          <p className="mt-1.5 text-[10px] uppercase tracking-wider text-slate-400">
-            DB: {dbMode === "postgres" ? "PostgreSQL" : "Local JSON (Demo)"}
-          </p>
-        </div>
-
-        <button
-          type="button"
-          onClick={handleLogout}
-          className="w-full flex items-center justify-center gap-2 rounded-xl border border-slate-700 px-3 py-2 text-xs font-medium text-slate-200 hover:bg-slate-800 transition-colors cursor-pointer"
-        >
-          <LogOut className="h-3.5 w-3.5" />
-          Cerrar sesión
-        </button>
-      </div>
-    </div>
-  );
+  const isPropiedades =
+    pathname === "/propiedades" || pathname.startsWith("/propiedades/");
+  const isConsultas = pathname === "/leads" || pathname.startsWith("/leads/");
+  const isConexiones =
+    pathname === "/integraciones" || pathname.startsWith("/integraciones/");
 
   return (
-    <div className="min-h-screen flex">
-      <aside className="hidden lg:block w-64 shrink-0 sticky top-0 h-screen">
-        {sidebarContent}
-      </aside>
-
-      {mobileOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden flex">
-          <div className="w-64 h-full">{sidebarContent}</div>
-          <div
-            className="flex-1 bg-slate-900/50"
-            onClick={() => setMobileOpen(false)}
-          />
-        </div>
-      )}
-
-      <div className="flex-1 min-w-0 flex flex-col">
-        <header className="lg:hidden sticky top-0 z-30 flex items-center justify-between bg-white border-b border-slate-200 px-4 py-3">
-          <button
-            type="button"
-            onClick={() => setMobileOpen(true)}
-            className="p-1.5 rounded-lg text-slate-700 hover:bg-slate-100"
-            aria-label="Abrir menú"
+    <div className="min-h-screen flex flex-col">
+      {/* Floating Liquid Glass Navigation Bar */}
+      <div className="sticky top-3 z-30 w-full px-3 sm:px-6 lg:px-8">
+        <header className="max-w-7xl mx-auto liquid-glass-strong rounded-full px-3.5 sm:px-5 h-15 flex items-center justify-between gap-3">
+          {/* Brand */}
+          <Link
+            href="/propiedades"
+            className="flex items-center gap-2.5 min-w-0 group"
           >
-            <Menu className="h-5 w-5" />
-          </button>
-          <span className="text-sm font-semibold text-slate-900 truncate">
-            {session.inmobiliariaNombre}
-          </span>
-          <span className="w-8" />
-        </header>
+            <div
+              className="brand-mark h-9 w-9 rounded-full flex items-center justify-center text-white shrink-0 shadow-xs transition-transform group-hover:scale-[1.04]"
+              style={{ backgroundColor: colorMarca }}
+            >
+              <Building2 className="h-4 w-4" />
+            </div>
+            <div className="min-w-0 hidden sm:block">
+              <p className="text-sm font-semibold tracking-tight text-[var(--ink-primary)] truncate">
+                {session.inmobiliariaNombre}
+              </p>
+              <p className="text-[11px] text-[var(--ink-muted)] truncate">
+                {ciudad}
+              </p>
+            </div>
+          </Link>
 
-        <main className="flex-1 p-5 sm:p-8 max-w-7xl w-full mx-auto">
-          {children}
-        </main>
+          {/* Center pill tabs (desktop) */}
+          <nav className="hidden md:flex items-center gap-1 rounded-full bg-black/[0.04] dark:bg-white/[0.05] p-1">
+            <Link
+              href="/propiedades"
+              className={`inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-sm font-medium transition-all ${
+                isPropiedades
+                  ? "liquid-glass text-[var(--ink-primary)]"
+                  : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+              }`}
+            >
+              <Home className="h-4 w-4" />
+              Propiedades
+            </Link>
+
+            <Link
+              href="/leads"
+              className={`inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-sm font-medium transition-all ${
+                isConsultas
+                  ? "liquid-glass text-[var(--ink-primary)]"
+                  : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+              }`}
+            >
+              <MessageCircle className="h-4 w-4" />
+              Consultas
+              {consultasSinResponder > 0 && (
+                <span className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-[var(--pa-accent)] text-[var(--pa-accent-ink)] text-[11px] font-semibold tabular-nums">
+                  {consultasSinResponder}
+                </span>
+              )}
+            </Link>
+
+            <Link
+              href={`/sitio/${session.inmobiliariaSlug}`}
+              target="_blank"
+              className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] transition-colors"
+            >
+              Mi vidriera
+              <ExternalLink className="h-3.5 w-3.5 opacity-60" />
+            </Link>
+          </nav>
+
+          {/* Right actions */}
+          <div className="flex items-center gap-2">
+            <ThemeToggle />
+
+            <Link
+              href="/propiedades/nueva"
+              className="btn-pa-primary inline-flex items-center gap-1.5 rounded-full px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-medium"
+            >
+              <Plus className="h-4 w-4" />
+              <span className="hidden lg:inline">Subir propiedad</span>
+              <span className="lg:hidden">Subir</span>
+            </Link>
+
+            {/* Compact user menu */}
+            <div className="relative" ref={menuRef}>
+              <button
+                type="button"
+                onClick={() => setMenuOpen((v) => !v)}
+                className="liquid-glass inline-flex items-center gap-1.5 rounded-full pl-1 pr-2 py-1 transition-all cursor-pointer"
+                aria-label="Menú de cuenta"
+              >
+                <span
+                  className="brand-mark h-7 w-7 rounded-full flex items-center justify-center text-xs font-semibold text-white"
+                  style={{ backgroundColor: colorMarca }}
+                >
+                  {initials || "IN"}
+                </span>
+                <ChevronDown className="h-3.5 w-3.5 text-[var(--ink-muted)]" />
+              </button>
+
+              {menuOpen && (
+                <div className="absolute right-0 mt-2.5 w-60 rounded-3xl liquid-glass-strong py-2 z-50">
+                  <div className="px-4 py-2.5 border-b border-stone-200/60">
+                    <p className="text-sm font-semibold text-[var(--ink-primary)] truncate">
+                      {session.nombre}
+                    </p>
+                    <p className="text-xs text-[var(--ink-muted)] truncate">
+                      {session.email}
+                    </p>
+                  </div>
+
+                  <div className="py-1">
+                    <Link
+                      href={`/sitio/${session.inmobiliariaSlug}`}
+                      target="_blank"
+                      onClick={() => setMenuOpen(false)}
+                      className="flex items-center justify-between px-4 py-2 text-sm text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-black/[0.04] transition-colors"
+                    >
+                      <span>Ver mi vidriera web</span>
+                      <ExternalLink className="h-3.5 w-3.5 opacity-60" />
+                    </Link>
+
+                    <Link
+                      href="/integraciones"
+                      onClick={() => setMenuOpen(false)}
+                      className={`flex items-center gap-2.5 px-4 py-2 text-sm hover:bg-black/[0.04] transition-colors ${
+                        isConexiones
+                          ? "text-[var(--ink-primary)] font-medium"
+                          : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+                      }`}
+                    >
+                      <Plug className="h-4 w-4 opacity-60" />
+                      Portales y conexiones
+                    </Link>
+                  </div>
+
+                  <div className="pt-1 border-t border-stone-200/60">
+                    <button
+                      type="button"
+                      onClick={handleLogout}
+                      className="w-full flex items-center gap-2.5 px-4 py-2 text-sm text-rose-600 hover:bg-black/[0.04] transition-colors cursor-pointer"
+                    >
+                      <LogOut className="h-4 w-4" />
+                      Salir
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </header>
+      </div>
+
+      {/* Main content */}
+      <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 lg:pt-8 pb-8">
+        {children}
+      </main>
+
+      {/* Subtle ecosystem footer */}
+      <footer className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-24 md:pb-8">
+        <div className="border-t border-[var(--glass-rim)] pt-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-[var(--ink-muted)]">
+          <div className="flex items-center gap-1.5">
+            <span className="font-semibold text-[var(--ink-secondary)]">
+              Propi
+            </span>
+            <span>by Palo Alto</span>
+          </div>
+          <p>
+            Familia{" "}
+            <span className="font-medium text-[var(--ink-secondary)]">
+              Companion
+            </span>{" "}
+            by Ian
+          </p>
+        </div>
+      </footer>
+
+      {/* Mobile floating Liquid Glass bottom dock */}
+      <div className="md:hidden fixed bottom-3 inset-x-4 z-30">
+        <nav className="liquid-glass-strong rounded-full px-2 py-1.5">
+          <div className="grid grid-cols-3 gap-1">
+            <Link
+              href="/propiedades"
+              className={`flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-full text-[11px] font-medium transition-colors ${
+                isPropiedades
+                  ? "text-[var(--pa-accent)]"
+                  : "text-[var(--ink-muted)]"
+              }`}
+            >
+              <Home className="h-5 w-5" />
+              Propiedades
+            </Link>
+
+            <Link
+              href="/leads"
+              className={`relative flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-full text-[11px] font-medium transition-colors ${
+                isConsultas
+                  ? "text-[var(--pa-accent)]"
+                  : "text-[var(--ink-muted)]"
+              }`}
+            >
+              <div className="relative">
+                <MessageCircle className="h-5 w-5" />
+                {consultasSinResponder > 0 && (
+                  <span className="absolute -top-1.5 -right-2.5 min-w-[17px] h-[17px] px-1 rounded-full bg-[var(--pa-accent)] text-[var(--pa-accent-ink)] text-[10px] font-semibold flex items-center justify-center">
+                    {consultasSinResponder}
+                  </span>
+                )}
+              </div>
+              Consultas
+            </Link>
+
+            <Link
+              href={`/sitio/${session.inmobiliariaSlug}`}
+              target="_blank"
+              className="flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-full text-[11px] font-medium text-[var(--ink-muted)]"
+            >
+              <ExternalLink className="h-5 w-5" />
+              Mi vidriera
+            </Link>
+          </div>
+        </nav>
       </div>
     </div>
   );

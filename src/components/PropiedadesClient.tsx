@@ -2,56 +2,81 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import {
-  Building,
-  Edit3,
-  Plus,
-  Search,
-  Trash2,
-} from "lucide-react";
-import {
-  ESTADO_PROPIEDAD_COLORS,
-  ESTADO_PROPIEDAD_LABELS,
-  formatPrecio,
-  OPERACION_LABELS,
-  TIPO_INMUEBLE_LABELS,
-} from "@/lib/format";
+import { ArrowRight, Building2, Plus, Search, X } from "lucide-react";
+import { TIPO_INMUEBLE_LABELS } from "@/lib/format";
 import type {
   EstadoPropiedad,
   Propiedad,
-  TipoInmueble,
   TipoOperacion,
 } from "@/lib/types";
+import PropertyCard from "./propiedades/PropertyCard";
+import ShareWhatsAppModal from "./ShareWhatsAppModal";
 
 interface Props {
   initialPropiedades: Propiedad[];
+  leadsPorPropiedad: Record<string, { total: number; nuevos: number }>;
+  consultasSinResponder: number;
+  inmobiliariaSlug: string;
+  inmobiliariaNombre: string;
+  firstName: string;
 }
 
-export default function PropiedadesClient({ initialPropiedades }: Props) {
+type EstadoFiltro = "" | "publicada" | "borrador" | "reservada" | "cerradas";
+
+/**
+ * Vista principal de cartera visual: buscador, filtros en pills y grilla
+ * de propiedades con acciones rápidas (estado, WhatsApp, PDF, edición).
+ */
+export default function PropiedadesClient({
+  initialPropiedades,
+  leadsPorPropiedad,
+  consultasSinResponder,
+  inmobiliariaSlug,
+  inmobiliariaNombre,
+  firstName,
+}: Props) {
   const [items, setItems] = useState<Propiedad[]>(initialPropiedades);
   const [q, setQ] = useState("");
-  const [estado, setEstado] = useState<EstadoPropiedad | "">("");
   const [operacion, setOperacion] = useState<TipoOperacion | "">("");
-  const [tipo, setTipo] = useState<TipoInmueble | "">("");
+  const [estadoFiltro, setEstadoFiltro] = useState<EstadoFiltro>("");
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [shareProp, setShareProp] = useState<Propiedad | null>(null);
+
+  const counts = useMemo(() => {
+    let publicadas = 0;
+    let borradores = 0;
+    let reservadas = 0;
+    let cerradas = 0;
+    for (const p of items) {
+      if (p.estado === "publicada") publicadas++;
+      else if (p.estado === "borrador") borradores++;
+      else if (p.estado === "reservada") reservadas++;
+      else cerradas++;
+    }
+    return { publicadas, borradores, reservadas, cerradas };
+  }, [items]);
 
   const filtradas = useMemo(() => {
     return items.filter((p) => {
-      if (estado && p.estado !== estado) return false;
       if (operacion && p.operacion !== operacion) return false;
-      if (tipo && p.tipo !== tipo) return false;
+      if (estadoFiltro === "cerradas") {
+        if (p.estado !== "vendida" && p.estado !== "alquilada") return false;
+      } else if (estadoFiltro && p.estado !== estadoFiltro) {
+        return false;
+      }
       if (q.trim()) {
         const term = q.trim().toLowerCase();
         const hit =
           p.titulo.toLowerCase().includes(term) ||
           p.codigo.toLowerCase().includes(term) ||
           p.barrio.toLowerCase().includes(term) ||
-          p.ubicacion.toLowerCase().includes(term);
+          p.ubicacion.toLowerCase().includes(term) ||
+          TIPO_INMUEBLE_LABELS[p.tipo].toLowerCase().includes(term);
         if (!hit) return false;
       }
       return true;
     });
-  }, [items, q, estado, operacion, tipo]);
+  }, [items, q, operacion, estadoFiltro]);
 
   async function cambiarEstado(id: string, nuevoEstado: EstadoPropiedad) {
     setBusyId(id);
@@ -71,7 +96,7 @@ export default function PropiedadesClient({ initialPropiedades }: Props) {
   }
 
   async function eliminar(id: string, titulo: string) {
-    if (!window.confirm(`¿Eliminar la propiedad "${titulo}"?`)) return;
+    if (!window.confirm(`¿Eliminar "${titulo}" de tu cartera?`)) return;
     setBusyId(id);
     try {
       const res = await fetch(`/api/propiedades/${id}`, { method: "DELETE" });
@@ -85,216 +110,184 @@ export default function PropiedadesClient({ initialPropiedades }: Props) {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
-            Propiedades
+          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[var(--ink-primary)]">
+            Hola, {firstName}
           </h1>
-          <p className="text-sm text-slate-500 mt-0.5">
-            {filtradas.length} de {items.length} propiedades en tu cartera
+          <p className="text-sm text-[var(--ink-secondary)] mt-1">
+            {counts.publicadas}{" "}
+            {counts.publicadas === 1
+              ? "propiedad publicada"
+              : "propiedades publicadas"}{" "}
+            en tu vidriera
+            {counts.reservadas > 0
+              ? ` · ${counts.reservadas} reservada${counts.reservadas > 1 ? "s" : ""}`
+              : ""}
+            {counts.borradores > 0 ? ` · ${counts.borradores} en borrador` : ""}
           </p>
         </div>
 
-        <Link
-          href="/propiedades/nueva"
-          className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-medium text-white hover:bg-slate-800 transition-colors"
-        >
-          <Plus className="h-4 w-4" />
-          Nueva propiedad
-        </Link>
+        {consultasSinResponder > 0 && (
+          <Link
+            href="/leads"
+            className="liquid-glass-card inline-flex items-center justify-between sm:justify-start gap-3 rounded-full px-4 py-2.5 text-sm group"
+          >
+            <span className="flex items-center gap-2.5">
+              <span className="relative flex h-2.5 w-2.5">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[var(--pa-accent)] opacity-75" />
+                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[var(--pa-accent)]" />
+              </span>
+              <span className="font-medium text-[var(--ink-primary)]">
+                {consultasSinResponder}{" "}
+                {consultasSinResponder === 1
+                  ? "consulta sin responder"
+                  : "consultas sin responder"}
+              </span>
+            </span>
+            <ArrowRight className="h-4 w-4 text-[var(--ink-muted)] group-hover:translate-x-0.5 group-hover:text-[var(--ink-primary)] transition-all" />
+          </Link>
+        )}
       </div>
 
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-        <div className="lg:col-span-2 relative">
-          <Search className="h-4 w-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+      {/* Buscador + filtros en pills */}
+      <div className="space-y-3">
+        <div className="relative max-w-2xl">
+          <Search className="h-4 w-4 text-[var(--ink-muted)] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="text"
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Buscar por código, título, dirección o barrio..."
-            className="w-full rounded-xl border border-slate-200 bg-slate-50 pl-9 pr-3 py-2 text-sm focus:bg-white focus:border-emerald-600 focus:outline-none"
+            placeholder="Buscar por barrio, dirección, tipo o código..."
+            className="liquid-input w-full rounded-full pl-11 pr-10 py-3 text-sm"
           />
-        </div>
-
-        <select
-          value={estado}
-          onChange={(e) => setEstado(e.target.value as EstadoPropiedad | "")}
-          className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm focus:bg-white focus:border-emerald-600 focus:outline-none"
-        >
-          <option value="">Todos los estados</option>
-          {(Object.keys(ESTADO_PROPIEDAD_LABELS) as EstadoPropiedad[]).map(
-            (key) => (
-              <option key={key} value={key}>
-                {ESTADO_PROPIEDAD_LABELS[key]}
-              </option>
-            )
+          {q && (
+            <button
+              type="button"
+              onClick={() => setQ("")}
+              className="absolute right-3.5 top-1/2 -translate-y-1/2 p-1 rounded-full text-[var(--ink-muted)] hover:text-[var(--ink-primary)] cursor-pointer"
+              aria-label="Limpiar búsqueda"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
           )}
-        </select>
+        </div>
 
-        <select
-          value={operacion}
-          onChange={(e) => setOperacion(e.target.value as TipoOperacion | "")}
-          className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm focus:bg-white focus:border-emerald-600 focus:outline-none"
-        >
-          <option value="">Todas las operaciones</option>
-          {(Object.keys(OPERACION_LABELS) as TipoOperacion[]).map((key) => (
-            <option key={key} value={key}>
-              {OPERACION_LABELS[key]}
-            </option>
-          ))}
-        </select>
+        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+          {(
+            [
+              { value: "", label: "Todas" },
+              { value: "venta", label: "Venta" },
+              { value: "alquiler", label: "Alquiler" },
+              { value: "temporario", label: "Temporario" },
+            ] as const
+          ).map((op) => {
+            const active = operacion === op.value;
+            return (
+              <button
+                key={op.label}
+                type="button"
+                onClick={() => setOperacion(op.value)}
+                className={`shrink-0 rounded-full px-4 py-1.5 text-xs font-medium transition-all cursor-pointer ${
+                  active
+                    ? "btn-pa-primary"
+                    : "liquid-glass text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+                }`}
+              >
+                {op.label}
+              </button>
+            );
+          })}
 
-        <select
-          value={tipo}
-          onChange={(e) => setTipo(e.target.value as TipoInmueble | "")}
-          className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm focus:bg-white focus:border-emerald-600 focus:outline-none"
-        >
-          <option value="">Todos los inmuebles</option>
-          {(Object.keys(TIPO_INMUEBLE_LABELS) as TipoInmueble[]).map((key) => (
-            <option key={key} value={key}>
-              {TIPO_INMUEBLE_LABELS[key]}
-            </option>
-          ))}
-        </select>
-      </div>
+          <span className="h-4 w-px bg-stone-400/30 mx-1 shrink-0" />
 
-      <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead className="bg-slate-50 border-b border-slate-200 text-xs uppercase tracking-wider text-slate-500">
-              <tr>
-                <th className="px-4 py-3 font-medium">Propiedad</th>
-                <th className="px-4 py-3 font-medium">Operación</th>
-                <th className="px-4 py-3 font-medium">Precio</th>
-                <th className="px-4 py-3 font-medium">Características</th>
-                <th className="px-4 py-3 font-medium">Estado</th>
-                <th className="px-4 py-3 font-medium text-right">Acciones</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {filtradas.length === 0 ? (
-                <tr>
-                  <td
-                    colSpan={6}
-                    className="px-4 py-10 text-center text-slate-500"
-                  >
-                    No hay propiedades que coincidan con los filtros.
-                  </td>
-                </tr>
-              ) : (
-                filtradas.map((prop) => {
-                  const portada =
-                    prop.fotos.find((f) => f.portada)?.url ?? prop.fotos[0]?.url;
-                  return (
-                    <tr
-                      key={prop.id}
-                      className="hover:bg-slate-50/70 transition-colors"
-                    >
-                      <td className="px-4 py-3.5">
-                        <div className="flex items-center gap-3 min-w-[260px]">
-                          <div className="h-12 w-16 rounded-lg bg-slate-100 overflow-hidden shrink-0">
-                            {portada ? (
-                              <img
-                                src={portada}
-                                alt={prop.titulo}
-                                className="h-full w-full object-cover"
-                              />
-                            ) : (
-                              <div className="h-full w-full flex items-center justify-center text-slate-400">
-                                <Building className="h-4 w-4" />
-                              </div>
-                            )}
-                          </div>
-                          <div className="min-w-0">
-                            <p className="text-[11px] font-medium text-slate-400">
-                              {prop.codigo} · {TIPO_INMUEBLE_LABELS[prop.tipo]}
-                            </p>
-                            <Link
-                              href={`/propiedades/${prop.id}`}
-                              className="font-medium text-slate-900 hover:text-emerald-700 line-clamp-1"
-                            >
-                              {prop.titulo}
-                            </Link>
-                            <p className="text-xs text-slate-500 truncate">
-                              {prop.ubicacion}, {prop.barrio}
-                            </p>
-                          </div>
-                        </div>
-                      </td>
-
-                      <td className="px-4 py-3.5 text-slate-700 whitespace-nowrap">
-                        {OPERACION_LABELS[prop.operacion]}
-                      </td>
-
-                      <td className="px-4 py-3.5 whitespace-nowrap">
-                        <p className="font-semibold text-slate-900 tabular-nums">
-                          {formatPrecio(prop.precio, prop.moneda)}
-                        </p>
-                        {prop.expensasArs ? (
-                          <p className="text-[11px] text-slate-500 tabular-nums">
-                            Exp. $ {new Intl.NumberFormat("es-AR").format(prop.expensasArs)}
-                          </p>
-                        ) : null}
-                      </td>
-
-                      <td className="px-4 py-3.5 text-xs text-slate-600 whitespace-nowrap">
-                        {prop.ambientes > 0 ? `${prop.ambientes} amb · ` : ""}
-                        {prop.superficieTotalM2} m² tot.
-                      </td>
-
-                      <td className="px-4 py-3.5">
-                        <select
-                          aria-label={`Estado de ${prop.codigo}`}
-                          disabled={busyId === prop.id}
-                          value={prop.estado}
-                          onChange={(e) =>
-                            cambiarEstado(
-                              prop.id,
-                              e.target.value as EstadoPropiedad
-                            )
-                          }
-                          className={`rounded-full border px-2.5 py-1 text-xs font-medium focus:outline-none cursor-pointer ${ESTADO_PROPIEDAD_COLORS[prop.estado]}`}
-                        >
-                          {(
-                            Object.keys(
-                              ESTADO_PROPIEDAD_LABELS
-                            ) as EstadoPropiedad[]
-                          ).map((key) => (
-                            <option key={key} value={key}>
-                              {ESTADO_PROPIEDAD_LABELS[key]}
-                            </option>
-                          ))}
-                        </select>
-                      </td>
-
-                      <td className="px-4 py-3.5 text-right whitespace-nowrap">
-                        <div className="inline-flex items-center gap-1">
-                          <Link
-                            href={`/propiedades/${prop.id}`}
-                            className="p-2 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900 transition-colors"
-                            title="Editar"
-                          >
-                            <Edit3 className="h-4 w-4" />
-                          </Link>
-                          <button
-                            type="button"
-                            disabled={busyId === prop.id}
-                            onClick={() => eliminar(prop.id, prop.titulo)}
-                            className="p-2 rounded-lg text-slate-500 hover:bg-rose-50 hover:text-rose-700 transition-colors cursor-pointer"
-                            title="Eliminar"
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })
-              )}
-            </tbody>
-          </table>
+          {(
+            [
+              { value: "", label: `Todos los estados (${items.length})` },
+              { value: "publicada", label: `Publicadas (${counts.publicadas})` },
+              { value: "reservada", label: `Reservadas (${counts.reservadas})` },
+              { value: "borrador", label: `Borradores (${counts.borradores})` },
+              { value: "cerradas", label: `Cerradas (${counts.cerradas})` },
+            ] as const
+          ).map((st) => {
+            const active = estadoFiltro === st.value;
+            return (
+              <button
+                key={st.label}
+                type="button"
+                onClick={() => setEstadoFiltro(st.value)}
+                className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-medium transition-all cursor-pointer ${
+                  active
+                    ? "bg-[var(--pa-sage)] text-[var(--pa-accent-ink)] shadow-xs"
+                    : "liquid-glass text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+                }`}
+              >
+                {st.label}
+              </button>
+            );
+          })}
         </div>
       </div>
+
+      {filtradas.length === 0 ? (
+        <div className="liquid-glass rounded-3xl p-12 text-center space-y-4">
+          <div className="mx-auto h-12 w-12 rounded-2xl bg-black/[0.05] text-[var(--ink-muted)] flex items-center justify-center">
+            <Building2 className="h-6 w-6" />
+          </div>
+          <div>
+            <p className="text-base font-semibold text-[var(--ink-primary)]">
+              No encontramos propiedades con ese filtro
+            </p>
+            <p className="text-sm text-[var(--ink-secondary)] mt-1">
+              Probá limpiar la búsqueda o cargá una nueva propiedad en tu
+              cartera.
+            </p>
+          </div>
+          <div className="flex items-center justify-center gap-2.5 pt-1">
+            {(q || operacion || estadoFiltro) && (
+              <button
+                type="button"
+                onClick={() => {
+                  setQ("");
+                  setOperacion("");
+                  setEstadoFiltro("");
+                }}
+                className="liquid-glass rounded-full px-4 py-2 text-sm font-medium text-[var(--ink-primary)] cursor-pointer"
+              >
+                Ver todas
+              </button>
+            )}
+            <Link
+              href="/propiedades/nueva"
+              className="btn-pa-primary inline-flex items-center gap-1.5 rounded-full px-5 py-2 text-sm font-medium"
+            >
+              <Plus className="h-4 w-4" />
+              Subir propiedad
+            </Link>
+          </div>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {filtradas.map((prop) => (
+            <PropertyCard
+              key={prop.id}
+              propiedad={prop}
+              leadInfo={leadsPorPropiedad[prop.id]}
+              busy={busyId === prop.id}
+              onChangeEstado={cambiarEstado}
+              onShare={setShareProp}
+              onDelete={eliminar}
+            />
+          ))}
+        </div>
+      )}
+
+      <ShareWhatsAppModal
+        propiedad={shareProp}
+        inmobiliariaSlug={inmobiliariaSlug}
+        inmobiliariaNombre={inmobiliariaNombre}
+        onClose={() => setShareProp(null)}
+      />
     </div>
   );
 }

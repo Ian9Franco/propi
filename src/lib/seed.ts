@@ -1,11 +1,20 @@
 import { hashPassword } from "./auth";
-import type { Inmobiliaria, Lead, Propiedad, Usuario } from "./types";
+import type {
+  Inmobiliaria,
+  IntegracionMercadoLibre,
+  Lead,
+  Propiedad,
+  PublicacionPortal,
+  Usuario,
+} from "./types";
 
 export interface LocalDbSchema {
   inmobiliarias: Inmobiliaria[];
   usuarios: Usuario[];
   propiedades: Propiedad[];
   leads: Lead[];
+  integracionesMl?: IntegracionMercadoLibre[];
+  publicacionesPortales?: PublicacionPortal[];
 }
 
 export const ALDANA_ID = "11111111-1111-4111-8111-111111111111";

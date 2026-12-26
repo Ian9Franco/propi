@@ -3,6 +3,7 @@ import type {
   EstadoLead,
   EstadoPropiedad,
   Moneda,
+  Propiedad,
   TipoInmueble,
   TipoOperacion,
 } from "./types";
@@ -16,11 +17,11 @@ export const ESTADO_PROPIEDAD_LABELS: Record<EstadoPropiedad, string> = {
 };
 
 export const ESTADO_PROPIEDAD_COLORS: Record<EstadoPropiedad, string> = {
-  borrador: "bg-slate-100 text-slate-700 border-slate-200",
-  publicada: "bg-emerald-50 text-emerald-700 border-emerald-200",
-  reservada: "bg-amber-50 text-amber-800 border-amber-200",
-  vendida: "bg-indigo-50 text-indigo-700 border-indigo-200",
-  alquilada: "bg-sky-50 text-sky-700 border-sky-200",
+  borrador: "bg-stone-100 text-stone-700 border-stone-200/80",
+  publicada: "bg-emerald-50 text-emerald-800 border-emerald-200/80",
+  reservada: "bg-amber-50 text-amber-800 border-amber-200/80",
+  vendida: "bg-violet-50 text-violet-800 border-violet-200/80",
+  alquilada: "bg-sky-50 text-sky-800 border-sky-200/80",
 };
 
 export const OPERACION_LABELS: Record<TipoOperacion, string> = {
@@ -31,7 +32,7 @@ export const OPERACION_LABELS: Record<TipoOperacion, string> = {
 
 export const TIPO_INMUEBLE_LABELS: Record<TipoInmueble, string> = {
   casa: "Casa",
-  departamento: "Departamento",
+  departamento: "Depto",
   ph: "PH",
   terreno: "Terreno",
   local: "Local",
@@ -52,21 +53,21 @@ export const CANAL_LEAD_LABELS: Record<CanalLead, string> = {
 };
 
 export const ESTADO_LEAD_LABELS: Record<EstadoLead, string> = {
-  nuevo: "Nuevo",
-  contactado: "Contactado",
+  nuevo: "Sin responder",
+  contactado: "En charla",
   visita_agendada: "Visita agendada",
-  en_negociacion: "En negociación",
-  cerrado: "Cerrado",
-  descartado: "Descartado",
+  en_negociacion: "Negociando",
+  cerrado: "Cerrada",
+  descartado: "Archivada",
 };
 
 export const ESTADO_LEAD_COLORS: Record<EstadoLead, string> = {
-  nuevo: "bg-rose-50 text-rose-700 border-rose-200",
-  contactado: "bg-sky-50 text-sky-700 border-sky-200",
-  visita_agendada: "bg-amber-50 text-amber-800 border-amber-200",
-  en_negociacion: "bg-indigo-50 text-indigo-700 border-indigo-200",
-  cerrado: "bg-emerald-50 text-emerald-700 border-emerald-200",
-  descartado: "bg-slate-100 text-slate-500 border-slate-200",
+  nuevo: "bg-rose-50 text-rose-700 border-rose-200/80",
+  contactado: "bg-sky-50 text-sky-800 border-sky-200/80",
+  visita_agendada: "bg-amber-50 text-amber-800 border-amber-200/80",
+  en_negociacion: "bg-violet-50 text-violet-800 border-violet-200/80",
+  cerrado: "bg-emerald-50 text-emerald-800 border-emerald-200/80",
+  descartado: "bg-stone-100 text-stone-500 border-stone-200/80",
 };
 
 export const AMENITIES_SUGERIDOS = [
@@ -105,6 +106,24 @@ export function formatFechaCorta(iso: string): string {
   }).format(date);
 }
 
+export function formatTiempoRelativo(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso;
+  const diffMs = Date.now() - date.getTime();
+  const diffMin = Math.floor(diffMs / 60000);
+  if (diffMin < 1) return "Ahora";
+  if (diffMin < 60) return `Hace ${diffMin} min`;
+  const diffHours = Math.floor(diffMin / 60);
+  if (diffHours < 24) return `Hace ${diffHours} h`;
+  const diffDays = Math.floor(diffHours / 24);
+  if (diffDays === 1) return "Ayer";
+  if (diffDays < 7) return `Hace ${diffDays} días`;
+  return new Intl.DateTimeFormat("es-AR", {
+    day: "numeric",
+    month: "short",
+  }).format(date);
+}
+
 export function normalizeWhatsApp(phone: string): string {
   const digits = phone.replace(/\D/g, "");
   if (digits.startsWith("549")) return digits;
@@ -116,4 +135,64 @@ export function normalizeWhatsApp(phone: string): string {
 export function buildWhatsAppUrl(phone: string, text: string): string {
   const normalized = normalizeWhatsApp(phone);
   return `https://wa.me/${normalized}?text=${encodeURIComponent(text)}`;
+}
+
+export function buildWhatsAppShareUrl(text: string): string {
+  return `https://wa.me/?text=${encodeURIComponent(text)}`;
+}
+
+export function buildSharePropertyMessage(
+  prop: Pick<
+    Propiedad,
+    | "id"
+    | "titulo"
+    | "operacion"
+    | "tipo"
+    | "precio"
+    | "moneda"
+    | "expensasArs"
+    | "ubicacion"
+    | "barrio"
+    | "ciudad"
+    | "ambientes"
+    | "dormitorios"
+    | "superficieTotalM2"
+    | "amenities"
+  >,
+  inmobiliariaNombre: string,
+  publicUrl?: string
+): string {
+  const lines: string[] = [];
+  lines.push(
+    `*${OPERACION_LABELS[prop.operacion].toUpperCase()} · ${prop.titulo}*`
+  );
+  lines.push(
+    `Precio: ${formatPrecio(prop.precio, prop.moneda)}${
+      prop.expensasArs
+        ? ` (+ $ ${new Intl.NumberFormat("es-AR").format(prop.expensasArs)} expensas)`
+        : ""
+    }`
+  );
+  lines.push(`Ubicación: ${prop.ubicacion}, ${prop.barrio} (${prop.ciudad})`);
+
+  const specs: string[] = [];
+  if (prop.ambientes > 0) specs.push(`${prop.ambientes} amb`);
+  if (prop.dormitorios > 0) specs.push(`${prop.dormitorios} dorm`);
+  if (prop.superficieTotalM2 > 0) specs.push(`${prop.superficieTotalM2} m²`);
+  if (specs.length > 0) {
+    lines.push(`Detalles: ${specs.join(" · ")}`);
+  }
+
+  if (prop.amenities.length > 0) {
+    lines.push(`Destacado: ${prop.amenities.slice(0, 4).join(", ")}`);
+  }
+
+  if (publicUrl) {
+    lines.push("");
+    lines.push(`Ver ficha y fotos: ${publicUrl}`);
+  }
+
+  lines.push("");
+  lines.push(`— ${inmobiliariaNombre}`);
+  return lines.join("\n");
 }

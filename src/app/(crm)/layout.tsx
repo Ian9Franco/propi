@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
-import { getDatabaseMode, getInmobiliariaById } from "@/lib/db";
+import { getDashboardStats, getInmobiliariaById } from "@/lib/db";
 import CrmShell from "@/components/CrmShell";
 
 export default async function CrmLayout({
@@ -13,7 +13,11 @@ export default async function CrmLayout({
     redirect("/login");
   }
 
-  const inmobiliaria = await getInmobiliariaById(session.inmobiliariaId);
+  const [inmobiliaria, stats] = await Promise.all([
+    getInmobiliariaById(session.inmobiliariaId),
+    getDashboardStats(session.inmobiliariaId),
+  ]);
+
   if (!inmobiliaria) {
     redirect("/login");
   }
@@ -23,7 +27,7 @@ export default async function CrmLayout({
       session={session}
       colorMarca={inmobiliaria.colorMarca}
       ciudad={inmobiliaria.ciudad}
-      dbMode={getDatabaseMode()}
+      consultasSinResponder={stats.leadsNuevos}
     >
       {children}
     </CrmShell>

@@ -79,11 +79,17 @@ export interface Usuario {
   passwordHash: string;
   rol: RolUsuario;
   telefono?: string;
+  mfaHabilitado?: boolean;
+  mfaSecret?: string | null;
+  mfaRecoveryCodes?: string[];
   activo: boolean;
   creadoEn: string;
 }
 
-export type UsuarioPublico = Omit<Usuario, "passwordHash">;
+export type UsuarioPublico = Omit<
+  Usuario,
+  "passwordHash" | "mfaSecret" | "mfaRecoveryCodes"
+>;
 
 export interface Propiedad {
   id: string;
@@ -146,6 +152,45 @@ export interface LeadEnriquecido extends Lead {
   propiedadOperacion?: TipoOperacion | null;
   propiedadPrecio?: number | null;
   propiedadMoneda?: Moneda | null;
+}
+
+export type PortalExterno =
+  | "mercadolibre"
+  | "zonaprop"
+  | "argenprop"
+  | "mapaprop";
+
+export type EstadoPublicacionPortal =
+  | "pendiente"
+  | "activa"
+  | "pausada"
+  | "cerrada"
+  | "error";
+
+export interface IntegracionMercadoLibre {
+  inmobiliariaId: string;
+  mlUserId: string;
+  mlNickname: string;
+  mlSiteId: string;
+  accessToken: string;
+  refreshToken: string;
+  expiraEn: string;
+  modo: "oauth" | "simulacion";
+  activa: boolean;
+  actualizadoEn: string;
+}
+
+export interface PublicacionPortal {
+  id: string;
+  inmobiliariaId: string;
+  propiedadId: string;
+  portal: PortalExterno;
+  externalId: string;
+  permalink: string;
+  categoriaPortal: string;
+  estado: EstadoPublicacionPortal;
+  ultimoSyncEn: string;
+  ultimoError?: string | null;
 }
 
 export interface SessionPayload {

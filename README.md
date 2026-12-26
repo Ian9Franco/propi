@@ -1,16 +1,16 @@
-# Propi CRM — Multi-Tenant Inmobiliario (MVP Fase 1)
+# Propi — by Palo Alto (Familia Companion)
 
-CRM inmobiliario multi-tenant construido con **Next.js (App Router) + React + TypeScript + Zod**, pensado para inmobiliarias pequeñas y medianas de Argentina (semillado con **Gustavo Aldana Propiedades** en Ituzaingó y **Nardini Propiedades** en El Palomar).
+Plataforma inmobiliaria multi-tenant diseñada para sentirse como una **vidriera visual + bandeja de WhatsApp**, sin la fricción de un CRM tradicional. Pensada para inmobiliarias pequeñas y medianas de Argentina.
 
-## Arquitectura
+## Características principales
 
-- **Multi-tenancy estricto por `inmobiliaria_id`**: cada sesión firmada (`HttpOnly` HMAC-SHA256) contiene `inmobiliariaId`. Todas las consultas y mutaciones filtran por el tenant autenticado.
-- **PostgreSQL listo (`sql/schema.sql`)**: esquema completo para Neon / Supabase con índices y políticas Row Level Security (RLS).
-  - Si `DATABASE_URL` no está definida, el MVP funciona de inmediato con persistencia local en `data/propi-db.json` (semillado automáticamente en el primer arranque).
-- **Object Storage desacoplado (`src/lib/storage.ts`)**: interfaz `AlmacenamientoImagenes` con adaptador local (`public/uploads`) listo para reemplazar por R2 / S3 / Supabase Storage.
-- **Capa desacoplada de catálogo (`src/lib/fuentes/`)**: interfaz `FuentePropiedades` con:
-  - `FuentePropiedadesCRM`: lee propiedades en estado `publicada` de este CRM.
-  - `FuentePropiedadesMapaprop`: adaptador preparado para Fase 2 (clientes con Mapaprop Pro+ vía Express API).
+- **Multi-tenancy estricto (`inmobiliaria_id`)** con esquema PostgreSQL completo y políticas RLS en [sql/](file:///d:/.CodeProjects/propi/sql/README.md).
+- **Autenticación segura + 2FA (TOTP RFC 6238)** compatible con Google Authenticator, Authy, 1Password y Apple Passwords, más códigos de respaldo.
+- **Cartera visual + WhatsApp en 1 clic:** galería de propiedades con cambio rápido de estado, filtro por operación/estado y generador de ficha lista para compartir por WhatsApp.
+- **Bandeja de consultas estilo mensajería:** historial de notas, respuesta directa por WhatsApp y envío de ficha de propiedad al interesado.
+- **Exportación portable y PDFs (sin lock-in):** descarga en JSON, CSV (Excel), SQL PostgreSQL, ficha individual en PDF (`/propiedades/[id]/ficha`) y catálogo completo en PDF (`/propiedades/catalogo-pdf`).
+- **Backend de MercadoLibre (OAuth 2.0 por inmobiliaria)** + **API pública CORS** para alimentar el sitio web propio de cada inmobiliaria (`/sitio/[slug]` y `/api/public/[slug]/propiedades`).
+- **Identidad Palo Alto + Liquid Glass + Modo nocturno monocromático automático** (preservando las fotos a color real).
 
 ## Puesta en marcha local
 
@@ -19,26 +19,16 @@ npm install
 npm run dev
 ```
 
-Abrí `http://localhost:3000`.
+Abrí `http://localhost:3000`. Sin `DATABASE_URL`, arranca inmediatamente con datos demo locales en `data/propi-db.json`.
 
-### Cuentas demo para probar aislamiento multi-tenant
+### Cuentas demo
 
 | Inmobiliaria | Ciudad | Email | Contraseña |
 |---|---|---|---|
 | Gustavo Aldana Propiedades | Ituzaingó | `admin@aldana.com.ar` | `Aldana2026!` |
-| Gustavo Aldana Propiedades (Agente) | Ituzaingó | `lucia@aldana.com.ar` | `Aldana2026!` |
 | Nardini Propiedades | El Palomar | `admin@nardini.com.ar` | `Nardini2026!` |
-| Nardini Propiedades (Agente) | El Palomar | `sofia@nardini.com.ar` | `Nardini2026!` |
 
-## Endpoints públicos (por inmobiliaria)
+## Documentación técnica
 
-- `GET /api/public/:slug/propiedades` — Lista solo propiedades `publicada` (CORS habilitado). Soporta `?operacion=`, `?tipo=`, `?barrio=`, `?moneda=`, `?precioMin=`, `?precioMax=`, `?ambientesMin=`, `?q=`.
-- `GET /api/public/:slug/propiedades/:propiedadId` — Detalle de una propiedad publicada.
-- `POST /api/public/:slug/consultas` — Registra una consulta web como lead en el CRM de esa inmobiliaria.
-- Vista previa web: `/sitio/gustavo-aldana` y `/sitio/nardini-propiedades`.
-
-## Estrategia de portales (Fase 2)
-
-- **MercadoLibre**: primera integración directa (API REST pública + OAuth 2.0, `developers.mercadolibre.com.ar`).
-- **Zonaprop / Argenprop**: diferida (homologación comercial / feeds XML o Mapaprop Property API para plataformas).
-- **Regla de negocio**: las cuentas y abonos de portales, dominios y WhatsApp siempre pertenecen a cada inmobiliaria.
+- [docs/ARQUITECTURA.md](file:///d:/.CodeProjects/propi/docs/ARQUITECTURA.md) — Estructura modular, flujos de seguridad 2FA, contratos de API pública y MercadoLibre.
+- [sql/README.md](file:///d:/.CodeProjects/propi/sql/README.md) — Orden de ejecución de migraciones PostgreSQL / Supabase / Neon.

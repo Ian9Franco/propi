@@ -26,6 +26,8 @@ export default async function EditarPropiedadPage({ params }: Params) {
       initial={propiedad}
       defaultCiudad={inmobiliaria?.ciudad ?? "Ituzaingó"}
       defaultProvincia={inmobiliaria?.provincia ?? "Buenos Aires"}
+      inmobiliariaSlug={inmobiliaria?.slug ?? session.inmobiliariaSlug}
+      inmobiliariaNombre={inmobiliaria?.nombre ?? session.inmobiliariaNombre}
     />
   );
 }

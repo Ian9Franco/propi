@@ -95,6 +95,102 @@ export async function clearSessionCookie(): Promise<void> {
 }
 
 export function toPublicUser(u: Usuario) {
-  const { passwordHash: _ignored, ...rest } = u;
+  const {
+    passwordHash: _p,
+    mfaSecret: _s,
+    mfaRecoveryCodes: _r,
+    ...rest
+  } = u;
   return rest;
+}
+
+interface TwoFactorChallenge {
+  kind: "2fa";
+  userId: string;
+  inmobiliariaId: string;
+  exp: number;
+}
+
+export function createTwoFactorChallengeToken(
+  userId: string,
+  inmobiliariaId: string
+): string {
+  const payload: TwoFactorChallenge = {
+    kind: "2fa",
+    userId,
+    inmobiliariaId,
+    exp: Math.floor(Date.now() / 1000) + 60 * 5, // 5 min
+  };
+  const encoded = Buffer.from(JSON.stringify(payload), "utf8").toString(
+    "base64url"
+  );
+  return `${encoded}.${sign(encoded)}`;
+}
+
+export function verifyTwoFactorChallengeToken(
+  token: string | undefined
+): { userId: string; inmobiliariaId: string } | null {
+  if (!token) return null;
+  const parts = token.split(".");
+  if (parts.length !== 2) return null;
+  const [encoded, signature] = parts;
+  const expectedSig = sign(encoded);
+  const sigBuf = Buffer.from(signature);
+  const expBuf = Buffer.from(expectedSig);
+  if (sigBuf.length !== expBuf.length) return null;
+  if (!crypto.timingSafeEqual(sigBuf, expBuf)) return null;
+  try {
+    const decoded = JSON.parse(
+      Buffer.from(encoded, "base64url").toString("utf8")
+    ) as TwoFactorChallenge;
+    if (
+      decoded.kind !== "2fa" ||
+      !decoded.exp ||
+      decoded.exp < Math.floor(Date.now() / 1000)
+    ) {
+      return null;
+    }
+    return { userId: decoded.userId, inmobiliariaId: decoded.inmobiliariaId };
+  } catch {
+    return null;
+  }
+}
+
+export function createSignedState(data: Record<string, string>): string {
+  const payload = {
+    ...data,
+    exp: Math.floor(Date.now() / 1000) + 60 * 10, // 10 min
+  };
+  const encoded = Buffer.from(JSON.stringify(payload), "utf8").toString(
+    "base64url"
+  );
+  return `${encoded}.${sign(encoded)}`;
+}
+
+export function verifySignedState(
+  state: string | null
+): Record<string, string> | null {
+  if (!state) return null;
+  const parts = state.split(".");
+  if (parts.length !== 2) return null;
+  const [encoded, signature] = parts;
+  const expectedSig = sign(encoded);
+  const sigBuf = Buffer.from(signature);
+  const expBuf = Buffer.from(expectedSig);
+  if (sigBuf.length !== expBuf.length) return null;
+  if (!crypto.timingSafeEqual(sigBuf, expBuf)) return null;
+  try {
+    const decoded = JSON.parse(
+      Buffer.from(encoded, "base64url").toString("utf8")
+    ) as Record<string, unknown>;
+    if (
+      typeof decoded.exp !== "number" ||
+      decoded.exp < Math.floor(Date.now() / 1000)
+    ) {
+      return null;
+    }
+    return decoded as Record<string, string>;
+  } catch {
+    return null;
+  }
 }
