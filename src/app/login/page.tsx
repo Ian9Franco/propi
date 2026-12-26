@@ -4,6 +4,7 @@ import { ExternalLink, MessageCircle, Share2, Sparkles } from "lucide-react";
 import { getSession } from "@/lib/auth";
 import { listInmobiliariasPublicas } from "@/lib/db";
 import LoginForm from "@/components/LoginForm";
+import { PropiAnimatedMark } from "@/components/PropiAnimatedMark";
 import PropiLogo from "@/components/PropiLogo";
 import ThemeToggle from "@/components/ThemeToggle";
 
@@ -36,8 +37,9 @@ export default async function LoginPage() {
           }}
         />
 
-        <div className="flex items-center relative">
-          <PropiLogo variant="horizontal" tone="light" className="h-11 w-auto" />
+        <div className="flex items-center gap-3 relative">
+          <PropiAnimatedMark className="h-10 w-10 rounded-xl ring-1 ring-[#D9A7A8]/25" />
+          <PropiLogo variant="horizontal" tone="light" className="h-9 w-auto" />
         </div>
 
         <div className="max-w-md space-y-6 relative">
@@ -91,8 +93,8 @@ export default async function LoginPage() {
             </div>
           </div>
 
-          <p className="text-[11px] text-[#D9A7A8]/70 pt-2 border-t border-[#D9A7A8]/15">
-            Familia <span className="text-[#EFE8D2] font-medium">Companion</span> by Ian
+          <p className="text-[11px] text-[#D9A7A8]/75 pt-2 border-t border-[#D9A7A8]/15">
+            Parte de <span className="text-[#EFE8D2] font-medium">Companion</span>
           </p>
         </div>
       </section>
@@ -100,7 +102,7 @@ export default async function LoginPage() {
       <section className="flex-1 flex flex-col items-center justify-center p-6 sm:p-10 gap-6">
         <LoginForm />
         <p className="lg:hidden text-[11px] text-[var(--ink-muted)]">
-          Propi by Palo Alto · Familia Companion by Ian
+          Propi by Palo Alto · Parte de Companion
         </p>
       </section>
     </main>

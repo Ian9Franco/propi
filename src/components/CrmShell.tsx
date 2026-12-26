@@ -14,6 +14,7 @@ import {
   Plus,
 } from "lucide-react";
 import type { SessionPayload } from "@/lib/types";
+import { PropiAnimatedMark } from "./PropiAnimatedMark";
 import PropiLogo from "./PropiLogo";
 import ThemeToggle from "./ThemeToggle";
 
@@ -224,14 +225,14 @@ export default function CrmShell({
       <footer className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-24 md:pb-8">
         <div className="border-t border-[var(--glass-rim)] pt-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-[var(--ink-muted)]">
           <div className="flex items-center gap-2">
-            <PropiLogo variant="horizontal" tone="auto" className="h-6 w-auto opacity-85" />
+            <PropiAnimatedMark className="h-6 w-6 rounded-md" />
+            <PropiLogo variant="horizontal" tone="auto" className="h-5 w-auto opacity-85" />
           </div>
           <p>
-            Familia{" "}
+            Parte de{" "}
             <span className="font-medium text-[var(--ink-secondary)]">
               Companion
-            </span>{" "}
-            by Ian
+            </span>
           </p>
         </div>
       </footer>
