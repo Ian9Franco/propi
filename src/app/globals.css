@@ -375,3 +375,21 @@ html.night-mono select option {
   background-color: #141414;
   color: #f5f5f5;
 }
+
+
+/* Brand Logo adaptive switching (light cream vs night-mono dark) */
+.propi-logo-for-dark {
+  display: none;
+}
+
+.propi-logo-for-light {
+  display: block;
+}
+
+html.night-mono .propi-logo-for-dark {
+  display: block;
+}
+
+html.night-mono .propi-logo-for-light {
+  display: none;
+}

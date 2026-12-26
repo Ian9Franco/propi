@@ -5,11 +5,11 @@ import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
   ArrowRight,
-  Building2,
   Loader2,
   Lock,
   ShieldCheck,
 } from "lucide-react";
+import PropiLogo from "./PropiLogo";
 
 const DEMO_ACCOUNTS = [
   {
@@ -180,18 +180,11 @@ export default function LoginForm() {
   return (
     <div className="w-full max-w-md space-y-5">
       <div className="liquid-glass-strong rounded-3xl p-8">
-        <div className="flex items-center gap-3 mb-6">
-          <div className="h-10 w-10 rounded-full bg-[var(--pa-accent)] text-[var(--pa-accent-ink)] flex items-center justify-center shadow-xs">
-            <Building2 className="h-5 w-5" />
-          </div>
-          <div>
-            <h2 className="text-xl font-semibold tracking-tight text-[var(--ink-primary)]">
-              Propi
-            </h2>
-            <p className="text-xs text-[var(--ink-muted)]">
-              by Palo Alto · Acceso a tu cartera
-            </p>
-          </div>
+        <div className="mb-6 flex items-center justify-between gap-3">
+          <PropiLogo variant="horizontal" tone="auto" className="h-10 w-auto" />
+          <span className="text-[11px] font-medium text-[var(--ink-muted)] shrink-0">
+            Acceso CRM
+          </span>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">

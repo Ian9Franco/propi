@@ -1,9 +1,10 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import { Building2, ExternalLink, MessageCircle, Share2, Sparkles } from "lucide-react";
+import { ExternalLink, MessageCircle, Share2, Sparkles } from "lucide-react";
 import { getSession } from "@/lib/auth";
 import { listInmobiliariasPublicas } from "@/lib/db";
 import LoginForm from "@/components/LoginForm";
+import PropiLogo from "@/components/PropiLogo";
 import ThemeToggle from "@/components/ThemeToggle";
 
 export default async function LoginPage() {
@@ -35,16 +36,8 @@ export default async function LoginPage() {
           }}
         />
 
-        <div className="flex items-center gap-3 relative">
-          <div className="h-9 w-9 rounded-full bg-[#EFE8D2] text-[#4A1426] flex items-center justify-center shadow-sm">
-            <Building2 className="h-4 w-4" />
-          </div>
-          <div className="flex items-baseline gap-2">
-            <span className="font-display text-xl font-bold tracking-tight text-[#EFE8D2]">
-              Propi
-            </span>
-            <span className="text-xs text-[#D9A7A8]">by Palo Alto</span>
-          </div>
+        <div className="flex items-center relative">
+          <PropiLogo variant="horizontal" tone="light" className="h-11 w-auto" />
         </div>
 
         <div className="max-w-md space-y-6 relative">
