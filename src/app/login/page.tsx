@@ -4,7 +4,6 @@ import { ExternalLink, MessageCircle, Share2, Sparkles } from "lucide-react";
 import { getSession } from "@/lib/auth";
 import { listInmobiliariasPublicas } from "@/lib/db";
 import LoginForm from "@/components/LoginForm";
-import { PropiAnimatedMark } from "@/components/PropiAnimatedMark";
 import PropiLogo from "@/components/PropiLogo";
 import ThemeToggle from "@/components/ThemeToggle";
 
@@ -37,9 +36,8 @@ export default async function LoginPage() {
           }}
         />
 
-        <div className="flex items-center gap-3 relative">
-          <PropiAnimatedMark className="h-10 w-10 rounded-xl ring-1 ring-[#D9A7A8]/25" />
-          <PropiLogo variant="horizontal" tone="light" className="h-9 w-auto" />
+        <div className="flex items-center relative">
+          <PropiLogo tone="light" size="lg" />
         </div>
 
         <div className="max-w-md space-y-6 relative">

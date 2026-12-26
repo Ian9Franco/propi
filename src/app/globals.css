@@ -3,6 +3,7 @@
 @theme inline {
   --font-sans: var(--font-ui), "DM Sans", ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-display-custom), "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-brand: var(--font-brand), "Poppins", ui-sans-serif, system-ui, sans-serif;
 }
 
 /* ==========================================================================
@@ -377,19 +378,4 @@ html.night-mono select option {
 }
 
 
-/* Brand Logo adaptive switching (light cream vs night-mono dark) */
-.propi-logo-for-dark {
-  display: none;
-}
 
-.propi-logo-for-light {
-  display: block;
-}
-
-html.night-mono .propi-logo-for-dark {
-  display: block;
-}
-
-html.night-mono .propi-logo-for-light {
-  display: none;
-}

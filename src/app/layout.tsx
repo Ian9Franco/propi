@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Bricolage_Grotesque, DM_Sans } from "next/font/google";
+import { Bricolage_Grotesque, DM_Sans, Poppins } from "next/font/google";
 import "./globals.css";
 
 const bricolage = Bricolage_Grotesque({
@@ -11,6 +11,13 @@ const bricolage = Bricolage_Grotesque({
 const dmSans = DM_Sans({
   subsets: ["latin"],
   variable: "--font-ui",
+  display: "swap",
+});
+
+const poppins = Poppins({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-brand",
   display: "swap",
 });
 
@@ -40,7 +47,7 @@ export default function RootLayout({
   return (
     <html
       lang="es-AR"
-      className={`${dmSans.variable} ${bricolage.variable}`}
+      className={`${dmSans.variable} ${bricolage.variable} ${poppins.variable}`}
       suppressHydrationWarning
     >
       <head>

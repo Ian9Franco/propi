@@ -1,70 +1,76 @@
-/* eslint-disable @next/next/no-img-element */
+"use client";
 
-type LogoVariant = "isotipo" | "horizontal" | "apilado";
-type LogoTone = "auto" | "light" | "dark";
+import { PropiAnimatedMark } from "./PropiAnimatedMark";
 
 interface PropiLogoProps {
-  variant?: LogoVariant;
-  tone?: LogoTone;
+  tone?: "auto" | "light" | "dark";
+  size?: "sm" | "md" | "lg";
+  withMark?: boolean;
   className?: string;
-  alt?: string;
 }
 
-const ASSETS: Record<LogoVariant, { light: string; dark: string }> = {
-  isotipo: {
-    light: "/marca/isotipo.png",
-    dark: "/marca/isotipo-dark.png",
+const SIZE_MAP = {
+  sm: {
+    mark: "h-6 w-6 rounded-md",
+    title: "text-sm leading-none",
+    sub: "text-[10px] leading-none mt-0.5",
+    gap: "gap-2",
   },
-  horizontal: {
-    light: "/marca/logo.png",
-    dark: "/marca/logo-dark.png",
+  md: {
+    mark: "h-9 w-9 rounded-xl",
+    title: "text-xl leading-none",
+    sub: "text-[11px] leading-none mt-1",
+    gap: "gap-2.5",
   },
-  apilado: {
-    light: "/marca/apilado.png",
-    dark: "/marca/apilado-dark.png",
+  lg: {
+    mark: "h-11 w-11 rounded-xl",
+    title: "text-2xl leading-none",
+    sub: "text-xs leading-none mt-1",
+    gap: "gap-3",
   },
 };
 
 export default function PropiLogo({
-  variant = "horizontal",
   tone = "auto",
-  className = "h-8 w-auto",
-  alt = "Propi by Palo Alto",
+  size = "md",
+  withMark = true,
+  className = "",
 }: PropiLogoProps) {
-  const src = ASSETS[variant];
+  const s = SIZE_MAP[size];
 
-  if (tone === "light") {
-    return (
-      <img
-        src={src.light}
-        alt={alt}
-        className={`select-none object-contain ${className}`}
-      />
-    );
-  }
+  const titleColor =
+    tone === "light"
+      ? "text-white"
+      : tone === "dark"
+        ? "text-[#2a0b15]"
+        : "text-[var(--ink-primary)]";
 
-  if (tone === "dark") {
-    return (
-      <img
-        src={src.dark}
-        alt={alt}
-        className={`select-none object-contain ${className}`}
-      />
-    );
-  }
+  const subColor =
+    tone === "light"
+      ? "text-white/75"
+      : tone === "dark"
+        ? "text-[#6b1f42]"
+        : "text-[var(--ink-muted)]";
 
   return (
-    <>
-      <img
-        src={src.dark}
-        alt={alt}
-        className={`propi-logo-for-light select-none object-contain ${className}`}
-      />
-      <img
-        src={src.light}
-        alt={alt}
-        className={`propi-logo-for-dark select-none object-contain ${className}`}
-      />
-    </>
+    <span className={`inline-flex items-center ${s.gap} ${className}`}>
+      {withMark && (
+        <PropiAnimatedMark
+          className={`${s.mark} ${
+            tone === "light" ? "ring-1 ring-white/15" : ""
+          }`}
+        />
+      )}
+      <span className="inline-flex flex-col font-[family-name:var(--font-brand)]">
+        <span
+          className={`font-semibold tracking-[-0.03em] lowercase ${s.title} ${titleColor}`}
+        >
+          propi
+        </span>
+        <span className={`font-normal tracking-[0.01em] lowercase ${s.sub} ${subColor}`}>
+          by <strong className="font-semibold">palo alto</strong>
+        </span>
+      </span>
+    </span>
   );
 }
