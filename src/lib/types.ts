@@ -62,6 +62,8 @@ export interface Inmobiliaria {
   whatsapp: string;
   email: string;
   colorMarca: string;
+  /** URL del sitio web externo de la inmobiliaria (si tiene sitio propio). */
+  sitioUrl?: string;
   fuenteCatalogo: FuenteCatalogo;
   mapapropAgencyId?: string;
   planMensualArs: number;

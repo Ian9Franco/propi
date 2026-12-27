@@ -7,6 +7,7 @@ import {
   Building2,
   ChevronDown,
   ExternalLink,
+  Globe,
   Home,
   LogOut,
   MessageCircle,
@@ -21,6 +22,7 @@ interface Props {
   session: SessionPayload;
   colorMarca: string;
   ciudad: string;
+  sitioUrl?: string;
   consultasSinResponder: number;
   children: React.ReactNode;
 }
@@ -29,6 +31,7 @@ export default function CrmShell({
   session,
   colorMarca,
   ciudad,
+  sitioUrl,
   consultasSinResponder,
   children,
 }: Props) {
@@ -36,6 +39,10 @@ export default function CrmShell({
   const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+
+  const siteHref = sitioUrl?.trim() || `/sitio/${session.inmobiliariaSlug}`;
+  const isExternalSite = Boolean(sitioUrl?.trim());
+  const siteLabel = isExternalSite ? "Mi sitio web" : "Mi vidriera";
 
   useEffect(() => {
     function handleOutside(e: MouseEvent) {
@@ -62,14 +69,16 @@ export default function CrmShell({
   const isPropiedades =
     pathname === "/propiedades" || pathname.startsWith("/propiedades/");
   const isConsultas = pathname === "/leads" || pathname.startsWith("/leads/");
+  const isWebLive =
+    pathname === "/web-supabase" || pathname.startsWith("/web-supabase/");
   const isConexiones =
     pathname === "/integraciones" || pathname.startsWith("/integraciones/");
 
   return (
     <div className="min-h-screen flex flex-col">
       {/* Floating Liquid Glass Navigation Bar */}
-      <div className="sticky top-3 z-30 w-full px-3 sm:px-6 lg:px-8">
-        <header className="max-w-7xl mx-auto liquid-glass-strong rounded-full px-3.5 sm:px-5 h-15 flex items-center justify-between gap-3">
+      <div className="sticky top-2.5 sm:top-3 z-30 w-full px-3 sm:px-6 lg:px-8">
+        <header className="max-w-7xl mx-auto liquid-glass-strong rounded-full px-3 sm:px-5 h-14 sm:h-15 flex items-center justify-between gap-2 sm:gap-3">
           {/* Brand: Agency primary + Propi subtle secondary */}
           <div className="flex items-center gap-3 min-w-0">
             <Link
@@ -133,13 +142,26 @@ export default function CrmShell({
             </Link>
 
             <Link
-              href={`/sitio/${session.inmobiliariaSlug}`}
+              href="/web-supabase"
+              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-medium transition-all ${
+                isWebLive
+                  ? "liquid-glass text-[var(--ink-primary)]"
+                  : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+              }`}
+            >
+              <Globe className="h-4 w-4" />
+              Web
+            </Link>
+
+            <a
+              href={siteHref}
               target="_blank"
+              rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] transition-colors"
             >
-              Mi vidriera
+              {siteLabel}
               <ExternalLink className="h-3.5 w-3.5 opacity-60" />
-            </Link>
+            </a>
           </nav>
 
           {/* Right actions */}
@@ -184,14 +206,28 @@ export default function CrmShell({
                   </div>
 
                   <div className="py-1">
-                    <Link
-                      href={`/sitio/${session.inmobiliariaSlug}`}
+                    <a
+                      href={siteHref}
                       target="_blank"
+                      rel="noopener noreferrer"
                       onClick={() => setMenuOpen(false)}
                       className="flex items-center justify-between px-4 py-2 text-sm text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-black/[0.04] transition-colors"
                     >
-                      <span>Ver mi vidriera web</span>
+                      <span>{isExternalSite ? "Ir a mi sitio web" : "Ver mi vidriera web"}</span>
                       <ExternalLink className="h-3.5 w-3.5 opacity-60" />
+                    </a>
+
+                    <Link
+                      href="/web-supabase"
+                      onClick={() => setMenuOpen(false)}
+                      className={`flex items-center gap-2.5 px-4 py-2 text-sm hover:bg-black/[0.04] transition-colors ${
+                        isWebLive
+                          ? "text-[var(--ink-primary)] font-medium"
+                          : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+                      }`}
+                    >
+                      <Globe className="h-4 w-4 opacity-60" />
+                      Web en vivo (Supabase)
                     </Link>
 
                     <Link
@@ -244,33 +280,33 @@ export default function CrmShell({
       </footer>
 
       {/* Mobile floating Liquid Glass bottom dock */}
-      <div className="md:hidden fixed bottom-3 inset-x-4 z-30">
-        <nav className="liquid-glass-strong rounded-full px-2 py-1.5">
-          <div className="grid grid-cols-3 gap-1">
+      <div className="md:hidden fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] inset-x-3 z-30">
+        <nav className="liquid-glass-strong rounded-full px-1.5 py-1.5">
+          <div className="grid grid-cols-4 gap-0.5">
             <Link
               href="/propiedades"
-              className={`flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-full text-[11px] font-medium transition-colors ${
+              className={`flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-full text-[10px] font-medium transition-colors ${
                 isPropiedades
                   ? "text-[var(--pa-accent)]"
                   : "text-[var(--ink-muted)]"
               }`}
             >
-              <Home className="h-5 w-5" />
+              <Home className="h-4.5 w-4.5" />
               Propiedades
             </Link>
 
             <Link
               href="/leads"
-              className={`relative flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-full text-[11px] font-medium transition-colors ${
+              className={`relative flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-full text-[10px] font-medium transition-colors ${
                 isConsultas
                   ? "text-[var(--pa-accent)]"
                   : "text-[var(--ink-muted)]"
               }`}
             >
               <div className="relative">
-                <MessageCircle className="h-5 w-5" />
+                <MessageCircle className="h-4.5 w-4.5" />
                 {consultasSinResponder > 0 && (
-                  <span className="absolute -top-1.5 -right-2.5 min-w-[17px] h-[17px] px-1 rounded-full bg-[var(--pa-accent)] text-[var(--pa-accent-ink)] text-[10px] font-semibold flex items-center justify-center">
+                  <span className="absolute -top-1.5 -right-2.5 min-w-[16px] h-[16px] px-1 rounded-full bg-[var(--pa-accent)] text-[var(--pa-accent-ink)] text-[9px] font-semibold flex items-center justify-center">
                     {consultasSinResponder}
                   </span>
                 )}
@@ -279,13 +315,26 @@ export default function CrmShell({
             </Link>
 
             <Link
-              href={`/sitio/${session.inmobiliariaSlug}`}
-              target="_blank"
-              className="flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-full text-[11px] font-medium text-[var(--ink-muted)]"
+              href="/web-supabase"
+              className={`flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-full text-[10px] font-medium transition-colors ${
+                isWebLive
+                  ? "text-[var(--pa-accent)]"
+                  : "text-[var(--ink-muted)]"
+              }`}
             >
-              <ExternalLink className="h-5 w-5" />
-              Mi vidriera
+              <Globe className="h-4.5 w-4.5" />
+              Publicar
             </Link>
+
+            <a
+              href={siteHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-full text-[10px] font-medium text-[var(--ink-muted)]"
+            >
+              <ExternalLink className="h-4.5 w-4.5" />
+              {isExternalSite ? "Mi sitio" : "Vidriera"}
+            </a>
           </div>
         </nav>
       </div>

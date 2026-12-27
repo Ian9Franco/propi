@@ -27,6 +27,7 @@ export default async function CrmLayout({
       session={session}
       colorMarca={inmobiliaria.colorMarca}
       ciudad={inmobiliaria.ciudad}
+      sitioUrl={inmobiliaria.sitioUrl}
       consultasSinResponder={stats.leadsNuevos}
     >
       {children}

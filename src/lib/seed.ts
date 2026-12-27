@@ -38,7 +38,10 @@ export function buildSeedData(): LocalDbSchema {
       telefono: "011 4623-8410",
       whatsapp: "5491158429103",
       email: "contacto@aldana.com.ar",
-      colorMarca: "#0E7C66",
+      colorMarca: "#12233F",
+      sitioUrl:
+        process.env.NEXT_PUBLIC_ALDANA_SITE_URL ||
+        "https://gustavoaldana.vercel.app",
       fuenteCatalogo: "crm",
       planMensualArs: 45000,
       setupInicialArs: 150000,
