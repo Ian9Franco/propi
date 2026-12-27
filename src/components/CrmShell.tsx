@@ -170,11 +170,11 @@ export default function CrmShell({
 
             <Link
               href="/propiedades/nueva"
-              className="btn-pa-primary inline-flex items-center gap-1.5 rounded-full px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-medium"
+              className="btn-pa-primary inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-xs font-medium whitespace-nowrap shrink-0 sm:px-4 sm:text-sm"
             >
-              <Plus className="h-4 w-4" />
-              <span className="hidden lg:inline">Subir propiedad</span>
-              <span className="lg:hidden">Subir</span>
+              <Plus className="h-4 w-4 shrink-0" />
+              <span className="hidden xl:inline">Subir propiedad</span>
+              <span className="xl:hidden">Subir</span>
             </Link>
 
             {/* Compact user menu */}

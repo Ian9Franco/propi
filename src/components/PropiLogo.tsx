@@ -12,32 +12,32 @@ interface PropiLogoProps {
 const SIZE_MAP = {
   xs: {
     mark: "h-6 w-6 rounded-md",
-    title: "text-[13px] leading-none",
-    sub: "text-[9px] leading-none mt-0.5",
+    title: "text-[13px] leading-[1.22]",
+    sub: "text-[9px] leading-tight mt-[1px]",
     gap: "gap-2",
   },
   sm: {
     mark: "h-8 w-8 rounded-lg",
-    title: "text-base leading-none",
-    sub: "text-[10px] leading-none mt-0.5",
+    title: "text-base leading-[1.22]",
+    sub: "text-[10px] leading-tight mt-[2px]",
     gap: "gap-2.5",
   },
   md: {
     mark: "h-10 w-10 rounded-xl",
-    title: "text-xl leading-none",
-    sub: "text-[11px] leading-none mt-1",
+    title: "text-xl leading-[1.22]",
+    sub: "text-[11px] leading-tight mt-[2px]",
     gap: "gap-3",
   },
   lg: {
     mark: "h-12 w-12 rounded-xl",
-    title: "text-2xl leading-none",
-    sub: "text-[11px] leading-none mt-1",
+    title: "text-2xl leading-[1.22]",
+    sub: "text-[11px] leading-tight mt-[3px]",
     gap: "gap-3.5",
   },
   xl: {
     mark: "h-14 w-14 rounded-2xl",
-    title: "text-3xl leading-none",
-    sub: "text-xs leading-none mt-1.5",
+    title: "text-3xl leading-[1.22]",
+    sub: "text-xs leading-tight mt-[4px]",
     gap: "gap-4",
   },
 };
